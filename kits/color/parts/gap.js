@@ -81,4 +81,53 @@
         i * 0.14 + s(t * 1.7 + i) * 0.05,
       );
   };
+  // "unknown": "why". They forgot the reason, so the person it happened to wonders about it. in = 0..1 as it arrives
+  B.whyCloud = (head, z, t, inn) => {
+    const side = head[0] > 1250 ? -1 : 1,
+      pop = (i) => B.back(B.pr(inn, i * 0.16, i * 0.16 + 0.4)),
+      y0 = Math.max(300, head[1] - 235 * z),
+      x0 = head[0] + side * 330 * z,
+      C = "#FFF6E6";
+    const e = pop(2),
+      dots = [
+        [side * 122, -92, 13],
+        [side * 166, -132, 21],
+      ];
+    dots.forEach((d, i) => {
+      const k = pop(i);
+      if (k > 0)
+        B.form(
+          B.circ(head[0] + d[0] * z, head[1] + d[1] * z + s(t * 2.4 + i) * 3, d[2] * z * k),
+          C,
+          { s: 5, r: 2 },
+        );
+    });
+    if (e <= 0) return;
+    at(
+      x0,
+      y0 + s(t * 1.7) * 6,
+      () => {
+        const p = new Path2D();
+        for (const [x, y, r] of [
+          [-92, 16, 56],
+          [-46, -34, 64],
+          [32, -42, 70],
+          [96, 4, 60],
+          [38, 38, 60],
+          [-34, 40, 58],
+        ])
+          p.addPath(B.circ(x, y, r));
+        B.form(p, C, { s: 16, r: 5 });
+        B.qmark(0, 2, 1.05, t);
+      },
+      z * e,
+      z * e,
+    );
+  };
+  const body = B.drawPerson;
+  B.drawPerson = (p, x, y, z, t, o) => {
+    const r = body(p, x, y, z, t, o);
+    if (p.why > 0 && r) B.whyCloud(r.head, z, t, p.why);
+    return r;
+  };
 })(typeof window !== "undefined" ? window : globalThis);

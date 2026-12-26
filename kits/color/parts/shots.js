@@ -493,8 +493,8 @@
                 return { thing: B.thing(bc) };
               })();
     // ??? on a person, on a thing, or in the gap between two things
-    let un = d.unknown !== undefined ? d.unknown : d["???"];
-    if (d.between) un = { between: d.between };
+    const un = null;
+    for (const q of [...o.people, ...o.creatures, ...o.things]) q.unknown = false; // no ??? on the picture. What they forgot goes on the last card: "forgot"
     if (un) {
       const k =
         typeof un === "object"
@@ -510,11 +510,13 @@
                 object: "thing",
                 gap: "between",
                 between: "between",
-                why: "between",
+                why: "why",
+                reason: "why",
                 how: "between",
               }[String(un).toLowerCase()] || "between";
       const pair = typeof un === "object" ? list(un.between || [un.from, un.to]).slice(0, 2) : [];
       o.unknown = { on: k, pair };
+      if (k === "why" && !o.people.length) o.people = [B.person({}, 0)];
       if (k === "person") {
         if (!o.people.length) o.people = [B.person({}, 0)];
         if (!o.people.some((p) => p.unknown)) o.people[o.people.length - 1].unknown = true;
@@ -671,8 +673,8 @@
                 : n.what === "letter"
                   ? 52
                   : n.what === "cup"
-                    ? 46
-                    : 44,
+                    ? 54
+                    : 60,
         }
       : null;
   const faceOf = (p, on) => (on && p.turnsTo ? Object.assign({}, p, { face: p.turnsTo }) : p);
@@ -827,10 +829,10 @@
   // a fish on dry land lives in a bowl, unless it's told to swim. Then the water comes to it
   const leaps = (c) => c.kind === "fish" && !["stand", "sit", "sleep", "eat"].includes(c.doing),
     bowl = (c, x, y, z, t, o) => {
-      crate(x, y, 190 * z, 96 * z);
+      B.alpha(0.3, () => B.fill(B.ell(x, y + 2, 120 * z, 14 * z), "#1B0B47"));
       at(
         x,
-        y - 104 * z,
+        y - 4 * z,
         () => {
           const p = new Path2D();
           p.moveTo(-62, -176);
@@ -979,12 +981,7 @@
                 night: pal.star > 0.5,
                 floor: 1,
               });
-            else {
-              crate(x, gy + 14, 210, 110);
-              B.drawThing(n, x, gy - 208 + s(t * 2) * 6, n.what === "money" ? 100 : 92, t, {
-                look: [px[0] || 900, gy - 250],
-              });
-            }
+            else B.drawThing(n, x, gy - 86, 100, t, { look: [px[0] || 900, gy - 250], floor: 1 });
           });
           const pool0 = (ppl.some(wet) || crs.some(leaps)) && !deep(o),
             lift = gy - 60,
@@ -1075,14 +1072,42 @@
                 : p.look === "person" && px[1 - i]
                   ? [px[1 - i], gy - 200]
                   : tgt;
-            const go = ["walk", "run", "ride", "swim"].includes(p.doing),
-              dr = tg && tg[0] < px[i] ? -1 : 1,
-              gone =
+            let go = ["walk", "run", "ride", "swim"].includes(p.doing);
+            const dr = tg && tg[0] < px[i] ? -1 : 1;
+            let gone =
                 p.doing === "ride"
                   ? Math.min(B.pace(p), (ppl.length > 1 ? 700 : 1000) / D) * (t - D * 0.5)
                   : (t - D * 0.5) * B.pace(p) * 0.98 * (p.doing === "run" ? 0.8 : 1),
-              gx = go ? px[i] + dr * gone : px[i],
-              sw = wet(p) ? (deep(o) ? -200 - (i % 2) * 60 : 64) : 0;
+              gx = go ? px[i] + dr * gone : px[i];
+            // somebody walking up to a person or a thing stops in front of it, never walks through
+            let from, k;
+            if (go && ["walk", "run"].includes(p.doing)) {
+              const stops = [
+                  ...px.map((x, j) =>
+                    j !== i && !["walk", "run", "ride", "swim"].includes(ppl[j].doing)
+                      ? [x, 310]
+                      : null,
+                  ),
+                  ...gnd.map((n, j) => [gsx(j), big(n) ? 380 : 250]),
+                ]
+                  .filter((q) => q && (q[0] - px[i]) * dr > 0)
+                  .map((q) => (q[0] - px[i]) * dr - q[1]),
+                end = Math.min(...stops),
+                pace = B.pace(p) * 0.98 * (p.doing === "run" ? 0.8 : 1),
+                ta = D * 0.6;
+              if (stops.length && pace * D * 0.5 > end) {
+                const left = Math.max(0, ta - t);
+                gone = end - pace * left;
+                gx = px[i] + dr * gone;
+                if (t >= ta) {
+                  from = p.doing;
+                  k = pr(t, ta, ta + 0.3);
+                  go = false;
+                  p = Object.assign({}, p, { doing: "stand" });
+                }
+              }
+            }
+            const sw = wet(p) ? (deep(o) ? -200 - (i % 2) * 60 : 64) : 0;
             if (sw > 0) splash(gx, lift + 10, zz, t + i, dr);
             B.drawPerson(
               faceOf(p, u > 0.5),
@@ -1092,6 +1117,8 @@
               go && p.doing === "run" ? t * 0.8 : t,
               {
                 seed: i,
+                from,
+                k,
                 look: tg,
                 dir: p.doing === "shrug" || p.doing === "cheer" ? 1 : tg && tg[0] < px[i] ? -1 : 1,
                 held: held(p.holds || (small(n0) && p.doing === "hold" ? n0 : null), t),
@@ -1150,12 +1177,18 @@
       c0 = o.creatures[0],
       side = o.people[1];
     const other = !!(n || side || (main && c0) || o.creatures[1] || o.obstacle),
-      mx = other ? 700 : 960,
-      tx = 1465,
+      flip = o.flip && side && !n && !c0 && !gap,
+      mx = flip ? 1220 : other ? 700 : 960,
+      tx = flip ? 455 : 1465,
       ty = n && !skyThing(n) ? 500 : 420;
     const wander = [960 + s(t * 0.7) * 500, 300 + s(t * 1.1) * 60],
       up = main && (main.face === "thinking" || main.look === "up") ? [1500, 60] : null;
-    const look = main && main.look === "camera" ? null : other ? [tx, ty] : up || wander;
+    const look =
+      main && main.look === "camera"
+        ? null
+        : other
+          ? [tx, ty]
+          : up || (o.toward ? [960 + o.toward * 560, 440] : wander);
     B.g.save();
     B.g.translate(960, 540);
     B.g.scale(z, z);
@@ -1165,7 +1198,7 @@
       B.g.save();
       B.g.translate(30 * e, 0);
       const inn = back(pr(t, 0.1, 0.6)),
-        meet = [mx + 60, 520];
+        meet = [mx + (flip ? -60 : 60), 520];
       if (n)
         B.drawThing(
           n,
@@ -1179,7 +1212,7 @@
         B.drawPerson(side, tx, 1190, 1.9 * Math.max(0.01, inn), t, {
           seed: 4,
           look: meet,
-          dir: -1,
+          dir: flip ? 1 : -1,
         });
       else {
         const c = o.obstacle || (main ? c0 : o.creatures[1]);
@@ -2255,8 +2288,7 @@
       t1 = Math.min(1.9, D * 0.32),
       hit = t - t1,
       k = pr(t, t1, t1 + 0.55),
-      n =
-        o.things[0] || (o.creatures.length ? null : B.thing({ what: "book", unknown: !o.becomes })),
+      n = o.things[0] || (o.creatures.length ? null : B.thing({ what: "book", unknown: false })),
       gap = o.unknown && o.unknown.on === "between";
     const watch = o.people.length > 0,
       cy = o.everyone ? 318 : watch ? 400 : 500,

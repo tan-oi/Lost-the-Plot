@@ -522,23 +522,35 @@
     // walk and run are drawn from the side, see stride() below
     walk: () => ({ L: [-60, 108], R: [60, 108], gait: "walk" }),
     run: () => ({ L: [-60, 90], R: [60, 90], gait: "run" }),
+    // eR keeps both elbows low. Without it an elbow can jump from one side to the other
     // the elbow stays put and only the forearm swings: three easy waves, a rest, then again
+    // the arm goes up once, then the elbow stays put. Only the forearm swings, and the hand follows a bit later
     wave: (t) => {
-      const c = t % 2.9,
-        k = B.sm(pr(c, 0, 0.3)) * (1 - B.sm(pr(c, 1.7, 2.15))),
-        a = 0.42 + 0.3 * k * s(c * 9.2),
-        b = k * s(c * 9.2 - 0.7);
+      const c = t % 3.4,
+        calm = B.sm(pr(c, 2, 2.5)) * (1 - B.sm(pr(c, 2.9, 3.4))),
+        k = 1 - 0.6 * calm, // sometimes smaller, but it never stops
+        q = t * 8.4;
       return {
         L: [-71, 116],
-        R: [104 + 57 * s(a), 22 - 57 * Math.cos(a)],
-        wR: 0.16 * b,
-        tilt: 0.025 * k,
+        R: [150, -30],
+        raise: B.sm(pr(t, 0.3, 0.8)),
+        swing: 0.55 + 0.2 * k * s(q),
+        wR: 0.36 * k * s(q - 0.8),
+        tilt: 0.03 + 0.012 * k * s(q - 1.2),
         open: 1,
         late: 1,
       };
     },
     point: (t) => ({ L: [-71, 116], R: [156 + 4 * s(t * 3), 2 + 3 * s(t * 3)], point: 1, late: 1 }),
-    think: (t) => ({ L: [18, 72], R: [44, 6 + 2 * s(t * 2)], eR: 1, front: 1, tilt: 0.07 }),
+    // elbowAt: where the right elbow is, from the shoulder
+    think: (t) => ({
+      L: [44, 92],
+      R: [30, -6 + 2 * s(t * 2)],
+      elbowAt: [26, 72],
+      eR: 1,
+      front: 1,
+      tilt: 0.07,
+    }),
     cheer: (t) => ({
       L: [-138 + 6 * s(t * 9), -58],
       R: [138 - 6 * s(t * 9 + 0.7), -58],
@@ -573,14 +585,22 @@
     }),
     shrug: (t) => {
       const u = 0.5 + 0.5 * s(t * 2.2);
-      return { L: [-112, 48 - 12 * u], R: [112, 48 - 12 * u], open: 1, up: 9 * u, tilt: 0.06 };
+      return {
+        L: [-112, 48 - 12 * u],
+        R: [112, 48 - 12 * u],
+        open: 1,
+        up: 9 * u,
+        tilt: 0.06,
+        eR: 1,
+      };
     },
     look_up: (t) => ({ L: [-71, 116], R: [71, 116], nod: -0.6 }),
     talk: (t) => ({
-      L: [-66 + 8 * s(t * 3.1), 62 + 12 * s(t * 2.7)],
-      R: [92 + 10 * s(t * 3.7), 34 + 16 * s(t * 2.9 + 1)],
+      L: [-104 + 6 * s(t * 3.1), 66 + 9 * s(t * 2.7)],
+      R: [112 + 8 * s(t * 3.7), 40 + 14 * s(t * 2.9 + 1)],
       open: 1,
       talk: 1,
+      eR: 1,
     }),
     read: (t) => ({ L: [-22, 56], R: [82, 56], front: 1, grip: [30, 58], nod: 0.45, read: 1 }),
     shiver: (t) => {
@@ -600,10 +620,9 @@
       const j = s(t * 13) * (0.5 + 0.5 * s(t * 1.9)),
         w = s(t * 5.5);
       return {
-        L: [-52, 108 + j * 2],
+        L: [-71, 112 + j * 2],
         R: [44 + 7 * w, -46 + 5 * Math.abs(w)],
         late: 1,
-        eR: 1,
         cry: 1,
         nod: 0.35,
         up: 5 + 3 * j,
@@ -1175,59 +1194,107 @@
     B.g.fill(p, "evenodd");
   };
 
-  // a hand that's holding an edge. inw = which way the thing is from the palm
+  // ---- hands. Every hand is ONE shape with one shadow. Fingers with their own edges get messy when they are small
+  const one = (...parts) => {
+    const p = new Path2D();
+    parts.forEach((q) => p.addPath(q));
+    return p;
+  };
+  const SOFT = { s: 6, r: 2 };
+  // a child's hands are a bit big for the arms, or nobody would see them
+  const handSize = (ak, li) => lerp(ak, 1, 0.45) * (li * 0.5 + 0.5);
+  // a hand that hangs or swings
+  const looseHand = () =>
+    one(limb([-2, 0], [10, 3], [20, 2], 14, 14), limb([4, -8], [13, -17], [21, -13], 7.5, 6.5));
+  // the part of a holding hand that is behind the thing. inw = which way the thing is from the palm
   const palm = (x, y, inw, T, sz) =>
+    at(x, y, () => form(one(ell(-7, 0, 19, 21), ell(6, 0, 16, 18)), T, SOFT), sz * inw, sz);
+  // the part in front of it: a short thumb on flat things, fingers around everything else
+  const grip = (x, y, inw, T, sz, flat) =>
     at(
       x,
       y,
       () => {
-        for (const f of [-9, 1, 11])
-          form(limb([0, f], [12, f - 1], [25, f], 7.5, 6.5), T, { s: 3, r: 2 });
-        form(ell(-3, 1, 16, 20), T, { s: 6, r: 4 });
+        if (flat) return form(limb([-10, -5], [2, -12], [14, -11], 9.5, 8.5), T, { s: 4, r: 2 });
+        form(
+          one(
+            limb([-9, -12], [2, -14], [13, -12], 8, 7.5),
+            limb([-9, 0], [4, -1], [17, 0], 8, 7.5),
+            limb([-9, 12], [2, 13], [12, 12], 8, 7),
+          ),
+          T,
+          { s: 4, r: 2 },
+        );
       },
       sz * inw,
       sz,
     );
-  const thumb = (x, y, inw, T, sz) =>
-    at(
-      x,
-      y,
-      () => {
-        form(limb([-7, -3], [6, -13], [25, -9], 9, 7.5), T, { s: 4, r: 3 });
-        B.alpha(0.5, () => fill(ell(26, -10, 4, 3.2, 0.1), mix(T.b, "#FFFFFF", 0.55)));
-      },
-      sz * inw,
-      sz,
-    );
+  // where the left and right edge of a thing are, at the height of the hands, at size 100
+  const edges = new Map();
+  const edgesOf = (n) => {
+    const key = [n.what, n.state, n.colour, !!n.face].join();
+    if (edges.has(key)) return edges.get(key);
+    const usual = [-B.gripWidth(n), B.gripWidth(n)];
+    if (typeof document === "undefined") return usual;
+    const c = document.createElement("canvas"),
+      screen = B.g;
+    c.width = c.height = 400;
+    let found = usual;
+    B.g = c.getContext("2d", { willReadFrequently: true });
+    B.g.translate(200, 200);
+    try {
+      B.drawThing(n, 0, 0, 100, 0, { stiff: 1 });
+      const low = n.face ? B.gripHeight(n) * 0.5 : 0, // under the face
+        row = B.g.getImageData(0, 203 + low, 400, 12).data,
+        xs = [];
+      for (let i = 3; i < row.length; i += 4) if (row[i] > 200) xs.push(((i - 3) / 4) % 400);
+      if (xs.length) found = [Math.min(...xs) - 200, Math.max(...xs) - 200];
+    } catch {
+      // a picture that is not ready yet: use the usual width
+    }
+    B.g = screen;
+    edges.set(key, found);
+    return found;
+  };
   function hand(x, y, a, T, sz, o, d = 1) {
+    const finger = (v, l, w = 8) =>
+      limb(
+        [8, 13 * s(v)],
+        [24 * Math.cos(v), 26 * s(v)],
+        [l * Math.cos(v), l * s(v)],
+        w + 0.5,
+        w - 0.5,
+      );
     at(
       x,
       y,
       () => {
-        if (o.point) {
-          form(limb([4, -3], [24, -5], [42, -5], 7.5, 6), T, { s: 3, r: 3 });
+        if (o.open)
+          form(
+            one(
+              limb([-6, 0], [2, 0], [10, 0], 14, 19),
+              finger(-0.5, 41),
+              finger(-0.04, 45),
+              finger(0.42, 41),
+              limb([4, 10], [8, 24], [20, 32], 8.5, 7),
+            ),
+            T,
+            SOFT,
+          );
+        else if (o.point) {
+          form(
+            one(
+              limb([-6, 0], [4, 0], [13, 2], 14, 17),
+              limb([8, -8], [28, -9], [47, -8], 8.5, 7.5),
+            ),
+            T,
+            SOFT,
+          );
+          form(limb([4, 6], [12, 3], [21, 3], 7.5, 7), T, { s: 4, r: 2 });
+        } else {
+          form(limb([-6, 0], [6, 0], [16, 0], 14, 16), T, SOFT);
+          form(limb([2, 7], [10, 12], [20, 10], 7.5, 7), T, { s: 3, r: 0 });
         }
-        if (o.open) {
-          for (const f of [-0.62, -0.1, 0.42])
-            form(
-              limb(
-                [6, 0],
-                [14 * Math.cos(f), 14 * Math.sin(f)],
-                [31 * Math.cos(f), 31 * Math.sin(f)],
-                8.5,
-                7,
-              ),
-              T,
-              { s: 3, r: 3 },
-            );
-        }
-        form(limb([2, 4], [4, 14], [15, 20], 7.5, 6), T, { s: 3, r: 3 });
-        form(ell(5, 0, 20, 18), T, { s: 6, r: 4 });
-        if (!o.open)
-          B.alpha(0.55, () => {
-            curve([13, -7], [20, -6], [22, -2], 3.5, T.s);
-            curve([14, 3], [21, 4], [22, 7], 3.5, T.s);
-          });
       },
       sz,
       sz * -d,
@@ -2664,26 +2731,13 @@
             e = joint(S0, h, 60 * ak, 57 * ak, f.side || -1),
             Q = through(S0, e, h, 0.74),
             ang = Math.atan2(h[1] - Q[1], h[0] - Q[0]),
-            hs = 1.0 * ak * (li * 0.5 + 0.5);
+            hs = handSize(ak, li);
           at(
             h[0],
             h[1],
             () => {
-              if (f.open || R.open)
-                for (const v of [-0.6, -0.08, 0.44])
-                  form(
-                    limb(
-                      [5, 0],
-                      [14 * Math.cos(v), 14 * s(v)],
-                      [29 * Math.cos(v), 29 * s(v)],
-                      8.5,
-                      7,
-                    ),
-                    HT,
-                    { s: 3, r: 3 },
-                  );
-              form(limb([0, 1], [9, 3], [15, 0], 12.5, 11.5), HT, { s: 5, r: 3 });
-              form(limb([2, -6], [8, -13], [15, -11], 6, 5), HT, { s: 2, r: 2 });
+              if (f.open || R.open) hand(0, 0, 0, HT, 1, { open: 1 });
+              else form(looseHand(), HT, SOFT);
             },
             hs,
             hs,
@@ -2784,6 +2838,9 @@
       side = !!G,
       k = A.body,
       li = Bd.lim * (p.age === "kid" ? 0.95 : 1);
+    // nothing in their hands: they show it with an open hand
+    if (p.doing === "hold" && !o.held && !o.reach)
+      Object.assign(pose, { L: [-71, 116], R: [116, 46], open: 1, elbowAt: [34, 46], front: 0 });
     if (o.pose) Object.assign(pose, o.pose);
     const skin = skinTones(S.skin[p.skin]),
       top = B.tones(S.colour[p.top]),
@@ -2990,8 +3047,21 @@
           grab = {};
         const arm = (S0, h, d, a, opt, eb) => {
           const H1 = [h[0] * ak * (Bd.sh / 56) ** 0.5, shY + 6 + h[1] * ak - up],
-            G = grab[d < 0 ? "L" : "R"];
+            waves = d > 0 && pose.swing !== undefined,
+            elbow = [0, 0],
+            G = grab[d < 0 ? "L" : "R"]; // where the thing in this hand is
           let grips = 0;
+          if (waves) {
+            // from hanging down to up beside the head. lean 0 = the forearm points straight up
+            const w = lerp(ak, 1, 0.25),
+              u = pose.raise,
+              lean = lerp(2.9, pose.swing, u),
+              l = 72 * w;
+            elbow[0] = lerp(S0[0] + 16 * w, Math.max(S0[0] + 56 * w, 92 * A.head), u); // past the cheek
+            elbow[1] = S0[1] + lerp(54, 34, u) * w;
+            H1[0] = elbow[0] + s(lean) * l;
+            H1[1] = elbow[1] - Math.cos(lean) * l;
+          }
           if (G) {
             H1[0] = lerp(H1[0], G.x, G.w);
             H1[1] = lerp(H1[1], G.y, G.w);
@@ -3021,9 +3091,17 @@
             nx = -nx;
             ny = -ny;
           }
-          const C = [mx + nx * bend * 1.25, my + ny * bend * 1.25],
-            ang = Math.atan2(H1[1] - C[1], H1[0] - C[0]);
-          const hs = 1.02 * ak * (li * 0.5 + 0.5);
+          if (d > 0 && pose.elbowAt && !G) {
+            elbow[0] = S0[0] + pose.elbowAt[0] * ak;
+            elbow[1] = S0[1] + pose.elbowAt[1] * ak;
+          }
+          // the elbow: a pose can say where it is, or it follows from how long the arm is
+          const E =
+              waves || (d > 0 && pose.elbowAt && !G)
+                ? elbow
+                : [mx + nx * bend * (grips ? 0.7 : 0.92), my + ny * bend * (grips ? 0.7 : 0.92)],
+            ang = Math.atan2(H1[1] - E[1], H1[0] - E[0]);
+          const hs = handSize(ak, li);
           if (grips) {
             palm(H1[0] - grips * 5, H1[1], grips, skin, hs);
             thumbs.push([H1[0] - grips * 5, H1[1], grips, hs]);
@@ -3037,8 +3115,21 @@
               opt,
               d,
             );
-          const cu = B.bez(S0, C, H1, 0.93);
-          form(limb(S0, C, cu, 22 * k * li, 14.5 * k * li), top, { s: 7, r: 4 });
+          // the sleeve: a straight upper arm, a round corner, a straight forearm
+          const on = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)],
+            cu = on(E, H1, 0.86),
+            e1 = on(S0, E, 0.72),
+            e2 = on(E, cu, 0.28),
+            w = (n) => n * k * li;
+          form(
+            one(
+              limb(S0, on(S0, e1, 0.5), e1, w(22), w(18.5)),
+              limb(e1, E, e2, w(18.5), w(17.5)),
+              limb(e2, on(e2, cu, 0.5), cu, w(17.5), w(14.5)),
+            ),
+            top,
+            { s: 7, r: 4 },
+          );
           at(
             cu[0],
             cu[1],
@@ -3060,16 +3151,23 @@
           frontArms = pose.front;
         if (hd) {
           const g0 = pose.grip || [38, 58],
-            hw = (B.gripWidth(hd.n) * hd.s) / 100,
+            [left, right] = edgesOf(hd.n).map((x) => (x * hd.s) / 100),
+            hw = -left,
+            thin = right - left < 44, // too thin for two hands
             one = pose.one,
             gx = one ? g0[0] * ak + hw : g0[0] * ak * (p.doing === "read" ? 0.4 : 0.25),
             gy = shY + 14 + Math.max(g0[1] * ak, (B.gripHeight(hd.n) * hd.s) / 100);
           frontArms = 1;
           const hy2 = gy + 5 + (hd.n.face ? ((B.gripHeight(hd.n) * hd.s) / 100) * 0.5 : 0);
-          if (!one) grab.L = { x: gx - hw, y: hy2, w: 1, inw: 1, hold: 1 };
+          if (!one && !thin) grab.L = { x: gx - hw, y: hy2, w: 1, inw: 1, hold: 1 };
           grab.R = one
             ? { x: gx - hw, y: hy2, w: 1, inw: 1, hold: 1 }
-            : { x: gx + hw, y: hy2, w: 1, inw: -1, hold: 1 };
+            : { x: gx + right, y: hy2, w: 1, inw: -1, hold: 1 };
+          // the right arm waves, points or wipes a tear, so the left hand holds it alone
+          if (pose.late) {
+            delete grab.R;
+            grab.L = { x: gx - hw, y: hy2, w: 1, inw: 1, hold: 1 };
+          } else if (thin && !one) pose.L = [-71, 116];
           item = () => B.at(gx, gy, () => B.drawThing(hd.n, 0, 0, hd.s, t, { stiff: 1 }), dir, 1);
         }
         if (o.reach)
@@ -3104,7 +3202,7 @@
               C = through(S0, e, h, 0.74),
               ang = Math.atan2(h[1] - e[1], h[0] - e[0]),
               T = near ? top : farC(top),
-              hs = 1.0 * ak * (li * 0.5 + 0.5),
+              hs = handSize(ak, li),
               HT = near
                 ? skin
                 : { b: mix(skin.b, skin.s, 0.6), s: skin.s, r: mix(skin.b, skin.s, 0.3) };
@@ -3112,8 +3210,7 @@
               h[0],
               h[1],
               () => {
-                form(limb([0, 1], [9, 3], [15, 0], 12.5, 11.5), HT, { s: 5, r: 3 });
-                form(limb([2, -6], [8, -13], [15, -11], 6, 5), HT, { s: 2, r: 2 });
+                form(looseHand(), HT, SOFT);
               },
               hs,
               hs,
@@ -3183,7 +3280,8 @@
                 z,
               )
           : null;
-        const over = () => thumbs.forEach((q) => thumb(q[0], q[1], q[2], skin, q[3]));
+        const flat = !hd || ["letter", "money", "book"].includes(hd.n.what),
+          over = () => thumbs.forEach((q) => grip(q[0], q[1], q[2], skin, q[3], flat));
         if (item) {
           item();
           over();
@@ -3214,7 +3312,7 @@
         if (pose.late) {
           B.g.translate(hx * 0.5, 0);
           if (pose.cry) B.g.translate(-hx * 0.5, 0);
-          if (p.doing === "cheer") arm(SL, pose.L, -1, 0, { open: 1 });
+          if (p.doing === "cheer" && !hd) arm(SL, pose.L, -1, 0, { open: 1 });
           if (!pose.cry) arm(SR, pose.R, 1, pose.wR, { open: pose.open, point: pose.point });
         }
         if (pose.cry && !p.unknown)
@@ -3226,7 +3324,7 @@
             A.head,
             (pose.tilt || 0) + lxl * 0.035 + (pose.lean || 0) * 0.5,
           );
-        if (pose.cry) arm(SR, pose.R, 1, 0, {}, 1);
+        if (pose.cry) arm(SR, pose.R, 1, 0, {}); // the elbow stays on the outside
         if (p.doing === "think" && !hd) {
           B.g.translate(hx * 0.5, 0);
           arm(SR, pose.R, 1, 0, {}, 1);

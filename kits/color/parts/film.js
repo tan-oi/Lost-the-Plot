@@ -194,6 +194,45 @@
     travel_through: 3.6,
     big_reveal: 3.6,
   };
+  const card = (c, t, first, T) => {
+    const g = B.g,
+      D = c.seconds,
+      size = c.asks.length > 2 ? 76 : 88,
+      rows = c.asks.map((q) => wrap(q.trim(), size, 1480)),
+      step = size * 1.28,
+      gap = size * 0.62;
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, 1920, 1080);
+    g.clip();
+    g.globalAlpha = 1;
+    const P = B.place({ place: "night hills" });
+    B.drawPlace(P, B.palette("night", 0, P.def), T, { x: t * 9, y: 0, z: 1.06 }, null);
+    g.globalAlpha = 0.5;
+    g.fillStyle = "#150C45";
+    g.fillRect(0, 0, 1920, 1080);
+    let y = 540 - (rows.flat().length * step + (rows.length - 1) * gap) / 2 + size * 0.95;
+    g.font = `600 ${size}px ${B.FONT}`;
+    g.textAlign = "center";
+    g.lineJoin = "round";
+    rows.forEach((ls, i) => {
+      const a = pr(t, 0.45 + i * 0.95, 0.95 + i * 0.95);
+      ls.forEach((l) => {
+        g.globalAlpha = a;
+        g.fillStyle = "#FFF6E6";
+        g.fillText(l, 960, y + (1 - B.out(a)) * 26);
+        y += step;
+      });
+      y += gap;
+    });
+    const edge = Math.max(1 - t / 0.4, 1 - (D - t) / 0.5);
+    if (edge > 0) {
+      g.globalAlpha = edge;
+      g.fillStyle = "#150C45";
+      g.fillRect(0, 0, 1920, 1080);
+    }
+    g.restore();
+  };
   B.film = (json, opt = {}) => {
     if (typeof json === "string") {
       try {
@@ -244,6 +283,21 @@
       o.i = i;
       return o;
     });
+    // in a conversation everybody stays on their own side, whoever the shot is close on
+    let side = null;
+    for (const o of shots) {
+      const who = o.people.map((p) => p.who).filter(Boolean),
+        two =
+          who.length === 2 && who[0] !== who[1] && ["two_together", "close_face"].includes(o.shot);
+      if (side && (side.place !== o.place.name || !who.length || who.some((w) => !(w in side.at))))
+        side = null;
+      if (side && o.shot === "close_face") {
+        if (two) o.flip = side.at[who[0]] > 0;
+        else if (who.length === 1) o.toward = -side.at[who[0]];
+      }
+      if (two && (!side || o.shot === "two_together"))
+        side = { place: o.place.name, at: { [who[0]]: -1, [who[1]]: 1 } };
+    }
     const f = {
       title: json.title || "untitled",
       mood: json.mood,
@@ -252,6 +306,14 @@
       seconds: at0,
       captions: json.captions !== false,
     };
+    // the last card: what they said they forgot, in their own language. No list, no card.
+    const asks = (Array.isArray(json.forgot) ? json.forgot : json.forgot ? [json.forgot] : [])
+      .filter((q) => typeof q === "string" && q.trim())
+      .slice(0, 3);
+    if (asks.length) {
+      f.card = { start: at0, seconds: 2.6 + asks.length * 1.1, asks };
+      f.seconds += f.card.seconds;
+    }
     f.voices = shots.filter((o) => o.clip).map((o) => ({ at: o.start + LEAD, clip: o.clip }));
     // when ??? is on the picture, the music stops
     f.silences = shots
@@ -307,11 +369,7 @@
         );
       } else if (o.shot === "crowd" && cr[0] && cr[0].doing === "multiply")
         for (let i = 0; i < 9; i++)
-          f.events.push({
-            t: S + 0.7 + (i * (D - 1.6)) / 9,
-            kind: "pop",
-            v: i,
-          });
+          f.events.push({ t: S + 0.7 + (i * (D - 1.6)) / 9, kind: "pop", v: i });
     });
     f.events.sort((a, b) => a.t - b.t);
     f.cuts = shots
@@ -325,6 +383,7 @@
     f.draw = (t) => {
       B.left = 3;
       t = cl(t, 0, f.seconds - 0.001);
+      if (f.card && t >= f.card.start) return card(f.card, t - f.card.start, shots[0], t);
       const o = f.at(t),
         g = B.g,
         lt = t - o.start,
@@ -348,6 +407,8 @@
             }
             Object.assign(p, lt < o.showAt ? p.dark : p.real);
           }
+      if (o.unknown && o.unknown.on === "why" && o.people[0])
+        o.people[0].why = pr(lt, D * 0.5, D * 0.5 + 1.1); // as they say they forgot
       try {
         B.SHOTS[o.shot](o, lt, lt / D, D);
       } catch (e) {

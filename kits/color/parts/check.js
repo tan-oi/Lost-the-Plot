@@ -24,7 +24,7 @@
     state: "state",
   };
   const KEYS = {
-    film: ["title", "look", "mood", "cast", "shots", "notes", "captions"],
+    film: ["title", "look", "mood", "cast", "shots", "notes", "captions", "forgot"],
     shot: [
       "shot",
       "place",
@@ -131,6 +131,17 @@
     if (!obj(json)) {
       bad('this should be { "mood": ..., "shots": [ ... ] }');
       return end();
+    }
+    if (json.forgot !== undefined) {
+      const q = list(json.forgot);
+      if (q.some((w) => typeof w !== "string")) bad('"forgot" should be a list of short questions');
+      else {
+        if (q.length > 3)
+          bad('"forgot" has ' + q.length + " questions, keep the 3 that matter most");
+        q.filter((w) => w.length > 70).forEach((w) =>
+          bad(`shorten this question in "forgot": ${show(w)}`),
+        );
+      }
     }
 
     // one option: is the name in the box?
@@ -348,6 +359,7 @@
       }
       if (o.why) bad(`${nice(o.asked)} ${o.why}. Use ${nice(o.shot)}, or change who's in it`);
       if (
+        false &&
         d.unknown === "person" &&
         o.people.length > 1 &&
         !list(pe).some((p) => {
@@ -357,30 +369,10 @@
       )
         bad(`says "unknown": "person" but not which one. Give that person "face": "???"`);
       // the ???
-      let un = d.unknown !== undefined ? d.unknown : d["???"];
-      if (d.between) un = { between: d.between };
-      if (un) {
-        asks++;
-        if (obj(un)) {
-          const q = list(un.between);
-          if (q.length !== 2) bad(`the ??? needs two ends, like { "between": ["sun", "sky"] }`);
-          const here = [
-            ...o.people.map((p) => p.who),
-            ...o.creatures.map((c) => c.kind),
-            ...o.creatures.map((c) => c.who),
-            ...o.things.map((n) => n.what),
-            "sky",
-          ];
-          q.forEach((w) => {
-            const k = String(w).toLowerCase(),
-              t = B.closest(B.table("thing"), w, "thing"),
-              c = B.closest(B.table("kind"), w, "kind");
-            if (!here.includes(k) && !(t && here.includes(t.key)) && !(c && here.includes(c.key)))
-              note(`the ??? is next to '${w}', which isn't in this shot`);
-          });
-        } else if (!["person", "thing", "between", true].includes(un))
-          bad(`'unknown' can be "person", "thing" or { "between": [...] }, not ${show(un)}`);
-      }
+      if (d.unknown !== undefined || d.between || /"\?\?\?"|"unknown":true/.test(JSON.stringify(d)))
+        bad(
+          `there is no ??? on the picture. Take it out. If they said they forgot something, put it in "forgot" at the end of the film`,
+        );
       // time and words
       if (d.seconds !== undefined && typeof d.seconds !== "number")
         bad(`'seconds' should be a number, not ${show(d.seconds)}`);

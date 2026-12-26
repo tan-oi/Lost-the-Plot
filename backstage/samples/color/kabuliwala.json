@@ -241,13 +241,13 @@
         },
         {
           "age": "kid",
-          "face": "???"
+          "face": "happy"
         }
       ],
-      "unknown": "person",
       "says": "i forgot her name though",
       "seconds": 5.5,
       "transition": "fade"
     }
-  ]
+  ],
+  "forgot": ["what was his daughter's name?"]
 }

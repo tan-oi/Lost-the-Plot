@@ -106,10 +106,10 @@
           "face": "calm"
         },
         {
-          "face": "???"
+          "wears": "uniform",
+          "face": "sly"
         }
       ],
-      "unknown": "person",
       "says": "some cop's following him the entire time. i forgot his name",
       "seconds": 5
     },
@@ -184,5 +184,6 @@
       "says": "except he went east. so he got a whole extra day",
       "seconds": 6.5
     }
-  ]
+  ],
+  "forgot": ["what was the cop's name?"]
 }

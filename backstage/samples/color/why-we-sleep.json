@@ -150,11 +150,9 @@
         "doing": "float"
       },
       "thing": "moon",
-      "unknown": {
-        "between": ["fluff", "moon"]
-      },
       "says": "but dreams... i don't remember what dreams are for",
       "seconds": 6
     }
-  ]
+  ],
+  "forgot": ["what are dreams for?"]
 }
