@@ -5,8 +5,12 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  // These two open WebSockets on the server. Node.js loads them itself, not the bundler.
-  serverExternalPackages: ["ws", "sarvamai"],
+  // Node.js loads these itself, not the bundler.
+  serverExternalPackages: ["ws", "sarvamai", "@mastra/core"],
+  // The film agent reads these files on the server, so they must be there after a deploy too.
+  outputFileTracingIncludes: {
+    "/api/film": ["./kits/*/*.md", "./public/engine/*.js", "./public/engine/*.json"],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -15,7 +15,7 @@ You write a list of shots as JSON. Our code draws the film. Pick only from these
 - seconds: 1.2 to 20. Most shots want 3 to 7
 - voice: the name of this line's audio clip. The shot then lasts as long as the clip, and seconds is ignored
 - cast: people you use more than once. Name them in "who"
-- unknown: the ???, for the bit the teller didn't know. "person", "thing", or { "between": ["sun", "sky"] } with two things from the shot. The music stops, so use it once
+- forgot: next to "shots", not inside one. Up to 3 short questions for what the teller said they forgot or don't know. They get a quiet card at the very end. Leave it out if they forgot nothing
 - Only people, creatures and things that are in the shot get drawn. Leave a setting out and it gets a sensible value
 
 ## people
@@ -73,10 +73,6 @@ face:
 - sly: up to something, or guilty
 - laughing: eyes squeezed shut
 - asleep
-
-"???": hides the face. Use it when the teller never said who it was
-
-"revealed": true on a person: they start as the dark ??? shape and turn into themselves. Only for somebody who was ??? in an earlier film
 
 ## actions
 what a person is "doing".
@@ -264,7 +260,7 @@ transition:
 Two values turn one into the other during a shot: "time": ["day", "sunset"], or "state": ["white", "red"]
 
 ## moods
-one "mood" for the whole film. It picks the music, which stops dead at every ???.
+one "mood" for the whole film. It picks the music.
 
 mood:
 - science: curious, bouncy: how things work

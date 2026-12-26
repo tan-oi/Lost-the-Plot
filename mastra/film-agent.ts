@@ -1,0 +1,61 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { Agent } from "@mastra/core/agent";
+import { RequestContext } from "@mastra/core/request-context";
+import type { z } from "zod";
+import type { KitName } from "@/engine";
+import { checkFilm, filmContext, findMistakes, readFilm, type Try } from "./check-film";
+
+// Runs on the server. Turns a story into a film (the JSON that the engine draws).
+// Every kit has its own rules (kits/<kit>/prompt.md) and its own menu (OPTIONS.md).
+
+const mostTries = 3;
+
+// 1. The agent: its model, its rules and its tool.
+export const filmAgent = new Agent({
+  id: "film",
+  name: "Film",
+  model: "sarvam/deepseekv4.1-flash-1214",
+  requestContextSchema: filmContext,
+  instructions: ({ requestContext }) =>
+    writeInstructions(requestContext.get("kit"), requestContext.get("story")),
+  tools: ({ requestContext }) => ({ checkFilm: checkFilm[requestContext.get("kit")] }),
+});
+
+// prompt.md has the rules, with three empty places. OPTIONS.md is the menu of what we can draw.
+function writeInstructions(kit: KitName, story: string) {
+  const rules = readFileSync(join(process.cwd(), `kits/${kit}/prompt.md`), "utf8");
+  const options = readFileSync(join(process.cwd(), `kits/${kit}/OPTIONS.md`), "utf8");
+  return rules
+    .replace("{{OPTIONS}}", () => options)
+    .replace("{{BEFORE}}", () => "") // later: what happened on the days before
+    .replace("{{RAMBLE}}", () => story);
+}
+
+// 2. Use it: story and kit in, film out.
+export async function makeFilm(story: string, kit: KitName) {
+  const tries: Try[] = [];
+  const requestContext = new RequestContext<z.infer<typeof filmContext>>();
+  requestContext.set("story", story);
+  requestContext.set("kit", kit);
+  requestContext.set("onTry", (film) => tries.push(film));
+
+  const answer = await filmAgent.generate("Make the film.", {
+    requestContext,
+    maxSteps: mostTries,
+    toolChoice: "required",
+    modelSettings: { maxOutputTokens: 32000 },
+    // The last film has no mistakes, so there is nothing more to do.
+    stopWhen: () => tries.at(-1)?.mistakes.length === 0,
+  });
+
+  // It wrote the film as text and did not use the tool. Take it from there.
+  const written = readFilm(kit, answer.text);
+  if (written) tries.push({ film: written, mistakes: findMistakes(kit, written, story) });
+
+  // Take the film with the fewest mistakes. A small one is fine, the kit then draws the closest thing.
+  const best = tries.sort((a, b) => a.mistakes.length - b.mistakes.length)[0];
+  if (!best) throw new Error(`The agent made no film. It said: ${answer.text.slice(0, 300)}`);
+  if (best.mistakes.length > 0) console.warn("Film agent, still wrong:", best.mistakes);
+  return best.film;
+}

@@ -5,8 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/app/engine/button";
 import type { DictateMessage } from "@/voice/dictate";
 import { listen } from "@/voice/listen";
+import { FilmMaker } from "./film-maker";
 
 const longestTalk = 60;
+
+// Already in the box, so we can make a film without speaking.
+const exampleStory =
+  "so there's this old fisherman in Cuba, and he hasn't caught a single fish in 84 days. everyone thinks he's unlucky, only this one boy still believes in him. so one morning he rows his boat really far out, all alone. and then he hooks this huge fish, like bigger than his boat. it pulls him for three days, his hands are bleeding, but he won't let go. he finally gets it and ties it to the boat, but then the sharks come and they eat everything. he comes home with just the bones. and the boy sees his hands and starts crying, and he says he'll fish with him again.";
 
 type Turn = { text: string; finished: boolean };
 type Status = "ready" | "opening" | "listening" | "finishing";
@@ -15,7 +20,7 @@ type Listener = Awaited<ReturnType<typeof listen>>;
 export function Recorder() {
   const [status, setStatus] = useState<Status>("ready");
   const [turns, setTurns] = useState<Turn[]>([]);
-  const [story, setStory] = useState("");
+  const [story, setStory] = useState(exampleStory);
   const [english, setEnglish] = useState("");
   const [isTranslating, setIsTranslating] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(longestTalk);
@@ -46,7 +51,6 @@ export function Recorder() {
     setStatus("opening");
     setProblem("");
     setTurns([]);
-    setStory("");
     setEnglish("");
     setSecondsLeft(longestTalk);
 
@@ -58,7 +62,7 @@ export function Recorder() {
         setTurns(heard.filter(Boolean));
         return;
       }
-      setStory(joinTurns(heard));
+      setStory((before) => joinTurns(heard) || before); // heard nothing? keep the old words
       setStatus("ready");
       if (message.kind === "problem") setProblem(message.message);
     }
@@ -110,7 +114,7 @@ export function Recorder() {
           </Button>
         ) : (
           <Button colour="yellow" disabled={status !== "ready" || isTranslating} onClick={start}>
-            {story ? "Record again" : "Record"}
+            {turns.length > 0 ? "Record again" : "Record"}
           </Button>
         )}
         <p role="status">{statusText[status]}</p>
@@ -123,10 +127,10 @@ export function Recorder() {
         </p>
       )}
 
-      {status === "ready" && story ? (
+      {status === "ready" ? (
         <>
           <label className="grid gap-2">
-            Your words. Change anything that is wrong.
+            Your words. Type here, or press Record and speak.
             <textarea
               value={story}
               readOnly={isTranslating}
@@ -140,12 +144,13 @@ export function Recorder() {
           <Button
             colour="white"
             className="justify-self-start"
-            disabled={isTranslating}
+            disabled={isTranslating || !story.trim()}
             onClick={translateStory}
           >
             {isTranslating ? "Translating" : "Translate to English"}
           </Button>
           {english && <p className="rounded-xl bg-white/10 p-4 text-lg">{english}</p>}
+          <FilmMaker story={story} />
         </>
       ) : (
         <div className="min-h-64 rounded-xl bg-black/40 p-4 text-lg">
