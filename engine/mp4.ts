@@ -4,7 +4,7 @@ import {
   CanvasSource,
   Mp4OutputFormat,
   Output,
-  QUALITY_HIGH,
+  Quality,
   getFirstEncodableAudioCodec,
   getFirstEncodableVideoCodec,
 } from "mediabunny";
@@ -12,6 +12,9 @@ import type { Film } from "./types";
 
 const PICTURES_PER_SECOND = 30;
 const SOUND_RATE = 48000; // every video app accepts this
+// How many bits one second may use. About 30 MB for a film of 45 seconds.
+const PICTURE_QUALITY = new Quality({ bitrate: 5_000_000 });
+const SOUND_QUALITY = new Quality({ bitrate: 160_000 });
 
 type SaveOptions = {
   /** Called after each picture, with a number from 0 to 1. */
@@ -31,8 +34,8 @@ export async function saveMp4(film: Film, { onProgress, signal }: SaveOptions = 
   });
 
   // 2. Give it one track for pictures and one for sound.
-  const pictures = new CanvasSource(film.canvas, { codec: videoCodec, quality: QUALITY_HIGH });
-  const sound = new AudioBufferSource({ codec: audioCodec, quality: QUALITY_HIGH });
+  const pictures = new CanvasSource(film.canvas, { codec: videoCodec, quality: PICTURE_QUALITY });
+  const sound = new AudioBufferSource({ codec: audioCodec, quality: SOUND_QUALITY });
   video.addVideoTrack(pictures, { frameRate: PICTURES_PER_SECOND });
   video.addAudioTrack(sound);
 

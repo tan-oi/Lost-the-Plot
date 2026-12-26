@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { kitNames, openFilm, saveMp4, type Film, type KitName } from "@/engine";
 import { Button } from "./button";
+import { download } from "./download";
 import { Player } from "./player";
 
 // The page at /engine. Put JSON in, watch the film, save it as a video.
@@ -158,13 +159,4 @@ export function FilmTester({ samples }: { samples: Sample[] }) {
 
 function textOf(error: unknown) {
   return error instanceof Error ? error.message : String(error);
-}
-
-function download(file: Blob, name: string) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = name;
-  link.click();
-  // The browser needs a moment to read the file before we clean up.
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
