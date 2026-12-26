@@ -1,5 +1,5 @@
 // pictures.js: for anything the boiler can't draw itself. Small flat pictures by name: key, ship, dog, crown.
-// They are Microsoft's Fluent Emoji (MIT licence). Only the ones a film uses get loaded.
+// Only the ones a film uses get loaded.
 (function (root) {
   const B = root.B,
     T = B.THINGS.def,
