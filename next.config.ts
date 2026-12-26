@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  // These two open WebSockets on the server. Node.js loads them itself, not the bundler.
+  serverExternalPackages: ["ws", "sarvamai"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
