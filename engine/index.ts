@@ -1,9 +1,11 @@
 import { openColorFilm } from "./color";
+import { openPaperFilm } from "./paper";
 import type { Film, FilmOptions } from "./types";
 
 // All our kits, by name. A new kit is one new line here.
 const kits = {
   color: openColorFilm,
+  paper: openPaperFilm,
 };
 
 export type KitName = keyof typeof kits;

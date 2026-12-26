@@ -1,0 +1,667 @@
+{
+ "title": "Around the World in 80 Days",
+ "cast": {
+  "fogg": {
+   "body": "man",
+   "age": "adult",
+   "hair": "side",
+   "hairColour": "black",
+   "skin": "light",
+   "extra": "moustache",
+   "wears": [
+    "suit",
+    "hat"
+   ],
+   "top": "blue"
+  },
+  "club man": {
+   "body": "man",
+   "age": "old",
+   "build": "round",
+   "hair": "balding",
+   "hairColour": "grey",
+   "skin": "light",
+   "extra": [
+    "moustache"
+   ],
+   "wears": "suit",
+   "top": "red"
+  },
+  "cop": {
+   "body": "man",
+   "age": "adult",
+   "build": "broad",
+   "hair": "short",
+   "skin": "light",
+   "wears": [
+    "uniform",
+    "cap"
+   ],
+   "top": "navy"
+  },
+  "aouda": {
+   "body": "woman",
+   "age": "adult",
+   "hair": "long",
+   "hairColour": "black",
+   "skin": "brown",
+   "wears": "sari",
+   "top": "red"
+  }
+ },
+ "scenes": [
+  {
+   "lay": "meet",
+   "s": 3.9,
+   "bg": "#1F8A5B",
+   "dots": [
+    [
+     620,
+     430,
+     860,
+     "rgba(255,194,26,.6)",
+     32
+    ]
+   ],
+   "who": "fogg",
+   "face": "sly",
+   "doing": "stand",
+   "x": 560,
+   "name": "FOGG",
+   "nameAt": 0.95,
+   "things": [
+    [
+     "coin",
+     250,
+     1.25,
+     1130,
+     300,
+     0.1,
+     1400,
+     540
+    ],
+    [
+     "gem-stone",
+     250,
+     1.37,
+     1690,
+     300,
+     -0.1,
+     1400,
+     540
+    ],
+    [
+     "coin",
+     220,
+     1.49,
+     1400,
+     170,
+     0.3,
+     1400,
+     540
+    ],
+    [
+     "gem-stone",
+     210,
+     1.61,
+     1180,
+     690,
+     0.2,
+     1400,
+     540
+    ],
+    [
+     "coin",
+     260,
+     1.73,
+     1640,
+     700,
+     -0.2,
+     1400,
+     540
+    ],
+    [
+     "trophy",
+     300,
+     1.85,
+     1410,
+     500,
+     0,
+     1400,
+     540
+    ]
+   ],
+   "say": [
+    [
+     0.3,
+     3.7,
+     "there's this *super rich guy*, fogg"
+    ]
+   ]
+  },
+  {
+   "lay": "two",
+   "s": 3.4,
+   "bg": "#E5392B",
+   "dots": [
+    [
+     960,
+     430,
+     900,
+     "rgba(23,21,15,.5)",
+     32
+    ]
+   ],
+   "mood": "still",
+   "mid": "bet?",
+   "people": [
+    {
+     "who": "fogg",
+     "face": "sly",
+     "look": [
+      0.8,
+      0
+     ],
+     "y": 650,
+     "z": 0.92
+    },
+    {
+     "who": "club man",
+     "face": "laughing",
+     "look": [
+      0.8,
+      0
+     ],
+     "y": 620
+    }
+   ],
+   "say": [
+    [
+     0.3,
+     3.2,
+     "he's at his club and he just *bets everyone*"
+    ]
+   ]
+  },
+  {
+   "lay": "thing",
+   "s": 3.6,
+   "bg": "#FFC21A",
+   "dots": [
+    [
+     960,
+     440,
+     900,
+     "rgba(229,57,43,.6)",
+     32
+    ]
+   ],
+   "thing": "globe-showing-asia-australia",
+   "ring": 1.1,
+   "name": "80 DAYS",
+   "nameAt": 1.7,
+   "nx": 1480,
+   "ny": 250,
+   "ns": 110,
+   "say": [
+    [
+     0.3,
+     3.4,
+     "he can go round the *whole world* in 80 days"
+    ]
+   ]
+  },
+  {
+   "lay": "meet",
+   "s": 3.3,
+   "bg": "#23303F",
+   "dots": [
+    [
+     1400,
+     380,
+     820,
+     "rgba(191,211,230,.4)",
+     30
+    ]
+   ],
+   "who": "fogg",
+   "face": "happy",
+   "doing": "walk",
+   "x": 600,
+   "things": [
+    [
+     "full-moon",
+     300,
+     0.5,
+     1560,
+     230,
+     0
+    ],
+    [
+     "luggage",
+     270,
+     0.85,
+     1010,
+     720,
+     -0.1
+    ]
+   ],
+   "big": [
+    "train",
+    760,
+    1.2,
+    1430,
+    600
+   ],
+   "say": [
+    [
+     0.3,
+     3.1,
+     "and he leaves *that same night*"
+    ]
+   ]
+  },
+  {
+   "lay": "two",
+   "s": 4.3,
+   "bg": "#EFE8D8",
+   "dots": [
+    [
+     620,
+     430,
+     820,
+     "rgba(229,57,43,.65)",
+     32
+    ]
+   ],
+   "mood": "still",
+   "people": [
+    {
+     "who": "cop",
+     "ink": 1,
+     "y": 620,
+     "z": 0.98,
+     "name": "SOME COP"
+    },
+    {
+     "who": "fogg",
+     "face": "calm",
+     "look": [
+      -0.9,
+      0
+     ],
+     "y": 650,
+     "z": 0.86,
+     "name": "FOGG"
+    }
+   ],
+   "say": [
+    [
+     0.3,
+     2.2,
+     "some cop's *following him* the entire time"
+    ],
+    [
+     2.4,
+     4.1,
+     "i forgot *his name*"
+    ]
+   ]
+  },
+  {
+   "lay": "thing",
+   "s": 3.2,
+   "bg": "#F4A9BC",
+   "dots": [
+    [
+     960,
+     440,
+     900,
+     "rgba(229,57,43,.6)",
+     32
+    ]
+   ],
+   "thing": "classical-building",
+   "name": "ROBBED?",
+   "nameAt": 0.9,
+   "nx": 1440,
+   "ny": 230,
+   "ns": 100,
+   "things": [
+    [
+     "coin",
+     170,
+     1.2,
+     420,
+     300,
+     0.3,
+     960,
+     450
+    ],
+    [
+     "coin",
+     190,
+     1.3,
+     330,
+     640,
+     -0.2,
+     960,
+     450
+    ],
+    [
+     "coin",
+     170,
+     1.4,
+     1590,
+     600,
+     0.2,
+     960,
+     450
+    ],
+    [
+     "coin",
+     150,
+     1.5,
+     560,
+     820,
+     0.5,
+     960,
+     450
+    ],
+    [
+     "coin",
+     160,
+     1.6,
+     1430,
+     820,
+     -0.4,
+     960,
+     450
+    ]
+   ],
+   "say": [
+    [
+     0.3,
+     3,
+     "cause he thinks he *robbed a bank*"
+    ]
+   ]
+  },
+  {
+   "lay": "meet",
+   "s": 5,
+   "bg": "#7fb6dc",
+   "map": "india",
+   "who": "fogg",
+   "face": "surprised",
+   "doing": "stand",
+   "x": 500,
+   "big": [
+    "train",
+    640,
+    0.75,
+    1440,
+    770
+   ],
+   "things": [
+    [
+     "construction",
+     330,
+     1.35,
+     1010,
+     740,
+     -0.08
+    ]
+   ],
+   "say": [
+    [
+     0.35,
+     4.8,
+     "then in india the train tracks *just end*"
+    ]
+   ]
+  },
+  {
+   "lay": "act",
+   "s": 3.9,
+   "bg": "#FFC21A",
+   "dots": [
+    [
+     960,
+     480,
+     980,
+     "rgba(229,57,43,.6)",
+     32
+    ]
+   ],
+   "who": "fogg",
+   "does": {
+    "thing": "elephant",
+    "people": [
+     {
+      "who": "fogg",
+      "doing": "ride",
+      "face": "laughing"
+     }
+    ]
+   },
+   "box": [
+    170,
+    -50,
+    1600
+   ],
+   "x0": 860,
+   "x1": 1040,
+   "z": 1.04,
+   "say": [
+    [
+     0.3,
+     3.7,
+     "so he buys an *elephant*"
+    ]
+   ]
+  },
+  {
+   "lay": "two",
+   "s": 3.8,
+   "bg": "#1F8A5B",
+   "dots": [
+    [
+     960,
+     430,
+     900,
+     "rgba(255,194,26,.75)",
+     32
+    ]
+   ],
+   "mood": "friends",
+   "people": [
+    {
+     "who": "fogg",
+     "face": "happy",
+     "then": "happy",
+     "look": [
+      0.8,
+      0
+     ],
+     "y": 650,
+     "z": 0.9
+    },
+    {
+     "who": "aouda",
+     "face": "happy",
+     "then": "laughing",
+     "look": [
+      0.7,
+      0
+     ],
+     "y": 640,
+     "z": 0.9,
+     "name": "AOUDA"
+    }
+   ],
+   "burst": [
+    "rosette",
+    "sparkles"
+   ],
+   "say": [
+    [
+     0.3,
+     3.6,
+     "and he *saves this woman*, aouda"
+    ]
+   ]
+  },
+  {
+   "lay": "time",
+   "s": 4.4,
+   "bg": "#F4A9BC",
+   "dots": [
+    [
+     1330,
+     430,
+     760,
+     "rgba(23,21,15,.45)",
+     30
+    ]
+   ],
+   "place": "house",
+   "days": "mantelpiece-clock",
+   "words": "he's late",
+   "who": {
+    "who": "fogg",
+    "doing": "run",
+    "face": "worried",
+    "look": [
+     0.8,
+     0
+    ]
+   },
+   "say": [
+    [
+     0.3,
+     2.1,
+     "then he *gets home*"
+    ]
+   ]
+  },
+  {
+   "lay": "words",
+   "s": 3.2,
+   "bg": "#E5392B",
+   "dots": [
+    [
+     1500,
+     640,
+     880,
+     "rgba(23,21,15,.5)",
+     34
+    ]
+   ],
+   "font": 210,
+   "lines": [
+    [
+     "He's lost"
+    ],
+    [
+     "everything.",
+     1
+    ]
+   ],
+   "who": {
+    "who": "fogg",
+    "face": "sad",
+    "look": [
+     -0.4,
+     0.6
+    ],
+    "x": 1570,
+    "y": 660,
+    "z": 0.88
+   }
+  },
+  {
+   "lay": "thing",
+   "s": 3.7,
+   "bg": "#BFD3E6",
+   "dots": [
+    [
+     960,
+     440,
+     900,
+     "rgba(255,255,255,.8)",
+     30
+    ]
+   ],
+   "thing": "globe-showing-asia-australia",
+   "arrow": 0.9,
+   "name": "EAST",
+   "nameAt": 1.6,
+   "nx": 1530,
+   "ny": 560,
+   "ns": 130,
+   "say": [
+    [
+     0.3,
+     3.5,
+     "except he went *east*"
+    ]
+   ]
+  },
+  {
+   "lay": "words",
+   "s": 3.6,
+   "bg": "#2F5FD0",
+   "dots": [
+    [
+     1450,
+     560,
+     900,
+     "rgba(255,194,26,.6)",
+     34
+    ]
+   ],
+   "font": 220,
+   "lines": [
+    [
+     "A whole"
+    ],
+    [
+     "extra day!",
+     1
+    ]
+   ],
+   "who": {
+    "who": "fogg",
+    "face": "laughing",
+    "look": [
+     -0.4,
+     -0.2
+    ],
+    "x": 1540,
+    "y": 660,
+    "z": 0.9
+   }
+  },
+  {
+   "lay": "unknown",
+   "s": 5.6,
+   "bg": "#E5392B",
+   "dots": [
+    [
+     960,
+     480,
+     960,
+     "rgba(23,21,15,.5)",
+     34
+    ]
+   ],
+   "who": "cop",
+   "end": 1.9,
+   "ts": 128,
+   "title": "Around the World in 80 Days",
+   "still": "still ???   the cop's name",
+   "credit": ""
+  }
+ ]
+}

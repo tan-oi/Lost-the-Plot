@@ -43,5 +43,5 @@ next-env.d.ts
 # made by backstage/scripts/build-kits.mjs
 /public/engine
 
-# The paper kit is not ready yet. Remove this line to add it.
-/kits/paper/
+# made by kits/paper/build.mjs
+/kits/paper/play.html

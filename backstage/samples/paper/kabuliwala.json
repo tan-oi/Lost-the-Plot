@@ -1,0 +1,188 @@
+{
+  "title": "Kabuliwala",
+  "mood": "hopeful",
+  "cast": {
+    "mini": {
+      "name": "Mini",
+      "body": "woman",
+      "age": "kid",
+      "skin": "brown",
+      "hair": "bob",
+      "hairColour": "black",
+      "wears": "dress",
+      "top": "yellow"
+    },
+    "rahmat": {
+      "name": "Rahmat",
+      "body": "man",
+      "age": "adult",
+      "build": "broad",
+      "skin": "tan",
+      "hair": "short",
+      "hairColour": "black",
+      "extra": "beard",
+      "wears": ["kurta", "turban"],
+      "top": "blue",
+      "bottom": "cream",
+      "size": "big"
+    },
+    "old rahmat": {
+      "name": "Rahmat",
+      "body": "man",
+      "age": "old",
+      "build": "broad",
+      "skin": "tan",
+      "hair": "short",
+      "hairColour": "grey",
+      "extra": "beard",
+      "wears": ["kurta", "turban"],
+      "top": "blue",
+      "bottom": "cream",
+      "size": "big"
+    },
+    "other man": {
+      "body": "man",
+      "age": "adult",
+      "skin": "brown",
+      "hair": "side",
+      "hairColour": "black",
+      "extra": "moustache",
+      "wears": "shirt",
+      "top": "teal"
+    },
+    "grown mini": {
+      "name": "Mini",
+      "body": "woman",
+      "age": "adult",
+      "skin": "brown",
+      "hair": "bob",
+      "hairColour": "black",
+      "wears": "sari",
+      "top": "red"
+    },
+    "dad": {
+      "name": "Mini's dad",
+      "body": "man",
+      "age": "old",
+      "build": "thin",
+      "skin": "brown",
+      "hair": "side",
+      "hairColour": "grey",
+      "extra": "glasses",
+      "wears": "kurta",
+      "top": "white"
+    }
+  },
+  "scenes": [
+    {
+      "show": "meet",
+      "who": "mini",
+      "face": "laughing",
+      "things": ["speech balloon"],
+      "many": true,
+      "says": "it's about this little girl, *mini*, who *never stops talking*"
+    },
+    {
+      "show": "map",
+      "to": ["Kabul"],
+      "says": "and there's this guy from *kabul*"
+    },
+    {
+      "show": "meet",
+      "who": "rahmat",
+      "face": "happy",
+      "doing": "raise hand",
+      "size": "huge",
+      "things": ["sack", "peanuts"],
+      "says": "rahmat, this *huge guy* who sells *dry fruits*"
+    },
+    {
+      "show": "words",
+      "lines": ["She's", "*terrified*", "of him"],
+      "who": "mini",
+      "face": "scared",
+      "shadow": "rahmat"
+    },
+    {
+      "show": "two",
+      "mood": "friends",
+      "people": [
+        {
+          "who": "rahmat",
+          "face": "happy",
+          "then": "laughing"
+        },
+        {
+          "who": "mini",
+          "face": "happy",
+          "then": "laughing"
+        }
+      ],
+      "things": ["peanuts", "chestnut"],
+      "says": "but then they become *best friends*"
+    },
+    {
+      "show": "act",
+      "people": [
+        {
+          "who": "rahmat",
+          "doing": "fight",
+          "face": "angry"
+        },
+        {
+          "who": "other man",
+          "doing": "fight",
+          "face": "angry"
+        }
+      ],
+      "things": ["coin"],
+      "says": "then he gets in a *fight over money*"
+    },
+    {
+      "show": "time",
+      "who": "rahmat",
+      "face": "sad",
+      "place": "prison",
+      "things": ["calendar"],
+      "label": "for years",
+      "says": "and goes to *jail*"
+    },
+    {
+      "show": "meet",
+      "who": "grown mini",
+      "face": "happy",
+      "things": ["ring", "bouquet", "diya lamp", "rosette"],
+      "says": "and the day he comes back, she's *getting married*"
+    },
+    {
+      "show": "words",
+      "lines": ["She doesn't", "*even remember*", "him"],
+      "who": "old rahmat",
+      "face": "sad"
+    },
+    {
+      "show": "thing",
+      "thing": "handprint",
+      "label": "his daughter's",
+      "says": "and then he takes out this *tiny old piece of paper*, his daughter's *handprint*",
+      "ring": true
+    },
+    {
+      "show": "way",
+      "people": [
+        {
+          "who": "dad",
+          "face": "happy"
+        },
+        {
+          "who": "old rahmat",
+          "face": "sad",
+          "then": "happy"
+        }
+      ],
+      "thing": "coin",
+      "says": "so mini's dad *gives him the money* to go *home to her*"
+    }
+  ],
+  "forgot": ["what was his daughter's name?"]
+}

@@ -35,14 +35,20 @@ export function loadJson<T>(address: string) {
   });
 }
 
-export type Font = { family: string; file: string; weight: string; unicodeRange?: string };
+export type Font = {
+  family: string;
+  file: string;
+  weight: string;
+  style?: string;
+  unicodeRange?: string;
+};
 
 /** Tells the browser about our fonts, then loads only the ones these words need. */
 export async function loadFonts(fonts: Font[], styles: string[], words: string) {
   // 1. Tell the browser which fonts exist. This doesn't download them yet.
-  for (const { family, file, weight, unicodeRange } of fonts) {
+  for (const { family, file, weight, style = "normal", unicodeRange } of fonts) {
     await loadOnce(`font ${file}`, async () => {
-      const settings = unicodeRange ? { weight, unicodeRange } : { weight };
+      const settings = { weight, style, ...(unicodeRange && { unicodeRange }) };
       document.fonts.add(new FontFace(family, `url(/engine/fonts/${file}.woff2)`, settings));
     });
   }

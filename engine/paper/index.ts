@@ -1,0 +1,56 @@
+import type { Film } from "../types";
+import { startPaperKit, type PaperFilm, type SceneList } from "./kit";
+
+// Turns a JSON list of scenes into a film, using the paper kit.
+export async function openPaperFilm(json: string): Promise<Film> {
+  // 1. Start the kit.
+  const kit = await startPaperKit();
+
+  // 2. Read the JSON.
+  const list = kit.B.readList(json);
+  if (!Array.isArray(list?.scenes) || list.scenes.length === 0) {
+    throw new Error('This list has no "scenes".');
+  }
+  const sceneList = list as SceneList;
+
+  // 3. Look for mistakes. The film still plays if there are some.
+  const problems = kit.findMistakes(sceneList);
+
+  // 4. The director decides where, when and in which colour everything lands.
+  const fullList = kit.direct(sceneList);
+
+  // 5. Print and cut out every person and thing now, so the film plays smoothly later.
+  const film = kit.makePaperFilm(fullList);
+  await film.ready;
+  await printEverything(film);
+
+  // 6. Give everything back as one film.
+  function makeSound() {
+    const { L, R, rate } = kit.makeSound(film, fullList);
+    return { left: L, right: R, rate };
+  }
+
+  return {
+    title: sceneList.title ?? "Film",
+    seconds: film.seconds,
+    problems,
+    canvas: film.canvas,
+    draw: film.draw,
+    sound: makeSound,
+  };
+}
+
+const printStep = 1 / 8; // seconds of film
+const longestWork = 50; // milliseconds, then the page gets a moment for clicks
+
+// The kit keeps every cut-out it has made, so painting the film once is enough.
+async function printEverything(film: PaperFilm) {
+  let startedAt = performance.now();
+  for (let second = 0; second < film.seconds; second += printStep) {
+    film.draw(second);
+    if (performance.now() - startedAt > longestWork) {
+      await new Promise((resolve) => setTimeout(resolve));
+      startedAt = performance.now();
+    }
+  }
+}

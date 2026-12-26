@@ -1,0 +1,768 @@
+{
+ "title": "Kabuliwala",
+ "cast": {
+  "mini": {
+   "body": "woman",
+   "age": "kid",
+   "skin": "brown",
+   "hair": "bob",
+   "hairColour": "black",
+   "wears": "dress",
+   "top": "yellow"
+  },
+  "rahmat": {
+   "body": "man",
+   "age": "adult",
+   "build": "broad",
+   "skin": "tan",
+   "hair": "short",
+   "hairColour": "black",
+   "extra": "beard",
+   "wears": [
+    "kurta",
+    "turban"
+   ],
+   "top": "blue",
+   "bottom": "cream",
+   "size": "big"
+  },
+  "dad": {
+   "body": "man",
+   "age": "adult",
+   "build": "thin",
+   "skin": "brown",
+   "hair": "side",
+   "hairColour": "black",
+   "extra": "glasses",
+   "wears": "kurta",
+   "top": "white"
+  },
+  "bride": {
+   "body": "woman",
+   "age": "adult",
+   "skin": "brown",
+   "hair": "bun",
+   "hairColour": "black",
+   "wears": "sari",
+   "top": "red"
+  },
+  "other man": {
+   "body": "man",
+   "age": "adult",
+   "skin": "brown",
+   "hair": "side",
+   "hairColour": "black",
+   "extra": "moustache",
+   "wears": "shirt",
+   "top": "teal"
+  },
+  "girl": {
+   "body": "woman",
+   "age": "adult",
+   "skin": "brown",
+   "hair": "bun",
+   "hairColour": "black",
+   "wears": "sari",
+   "top": "red"
+  }
+ },
+ "scenes": [
+  {
+   "lay": "meet",
+   "s": 4.4,
+   "bg": "#2F5FD0",
+   "dots": [
+    [
+     1350,
+     420,
+     820,
+     "rgba(255,194,26,.55)",
+     30
+    ]
+   ],
+   "who": "mini",
+   "close": 1,
+   "face": "laughing",
+   "look": [
+    0.7,
+    -0.1
+   ],
+   "x": 560,
+   "z": 1.12,
+   "dy": 30,
+   "name": "MINI",
+   "nameAt": 0.9,
+   "things": [
+    [
+     "speech-balloon",
+     250,
+     1.2,
+     1130,
+     330,
+     -0.12,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     1.3699999999999999,
+     1420,
+     220,
+     0,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     1.54,
+     1700,
+     360,
+     0.12,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     1.71,
+     1240,
+     600,
+     -0.12,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     1.88,
+     1530,
+     540,
+     0,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     2.05,
+     1790,
+     680,
+     0.12,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     2.2199999999999998,
+     1420,
+     800,
+     -0.12,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     2.39,
+     1060,
+     130,
+     0,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     2.56,
+     1700,
+     120,
+     0.12,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     2.73,
+     1110,
+     830,
+     -0.12,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     2.9000000000000004,
+     1690,
+     860,
+     0,
+     700,
+     560
+    ],
+    [
+     "speech-balloon",
+     250,
+     3.0700000000000003,
+     1330,
+     430,
+     0.12,
+     700,
+     560
+    ]
+   ],
+   "say": [
+    [
+     0.3,
+     4.2,
+     "it's about this little girl, *mini*,\nwho *never stops talking*"
+    ]
+   ]
+  },
+  {
+   "lay": "meet",
+   "s": 7.2,
+   "bg": "#7fb6dc",
+   "map": "kabul",
+   "who": "rahmat",
+   "face": "happy",
+   "doing": "raise_hand",
+   "x": 560,
+   "size": "HUGE",
+   "name": "RAHMAT",
+   "nameAt": 2.15,
+   "big": [
+    "sack",
+    520,
+    2.75,
+    1480,
+    700
+   ],
+   "things": [
+    [
+     "peanuts",
+     190,
+     3.05,
+     1110,
+     640,
+     0.4,
+     1480,
+     540
+    ],
+    [
+     "chestnut",
+     170,
+     3.12,
+     1800,
+     600,
+     -0.3,
+     1480,
+     540
+    ],
+    [
+     "peanuts",
+     180,
+     3.19,
+     1110,
+     870,
+     -0.7,
+     1480,
+     540
+    ],
+    [
+     "chestnut",
+     170,
+     3.26,
+     1270,
+     800,
+     0.5,
+     1480,
+     540
+    ],
+    [
+     "peanuts",
+     200,
+     3.33,
+     1790,
+     840,
+     0.9,
+     1480,
+     540
+    ]
+   ],
+   "say": [
+    [
+     0.35,
+     4.1,
+     "and there's this *huge guy* from *kabul*"
+    ],
+    [
+     4.35,
+     7,
+     "rahmat, who sells *dry fruits*"
+    ]
+   ]
+  },
+  {
+   "lay": "words",
+   "s": 3.1,
+   "bg": "#E5392B",
+   "dots": [
+    [
+     1500,
+     620,
+     900,
+     "rgba(23,21,15,.55)",
+     34
+    ]
+   ],
+   "lines": [
+    [
+     "She's"
+    ],
+    [
+     "terrified",
+     1
+    ],
+    [
+     "of him."
+    ]
+   ],
+   "shake": 1,
+   "shadow": "rahmat",
+   "who": {
+    "who": "mini",
+    "face": "scared",
+    "look": [
+     -0.7,
+     -0.8
+    ],
+    "x": 1690,
+    "y": 900,
+    "z": 0.74
+   }
+  },
+  {
+   "lay": "two",
+   "s": 3.9,
+   "bg": "#1F8A5B",
+   "dots": [
+    [
+     960,
+     430,
+     900,
+     "rgba(255,194,26,.75)",
+     32
+    ]
+   ],
+   "mood": "friends",
+   "people": [
+    {
+     "who": "rahmat",
+     "face": "happy",
+     "then": "laughing",
+     "look": [
+      0.8,
+      0.35
+     ],
+     "y": 600
+    },
+    {
+     "who": "mini",
+     "face": "happy",
+     "then": "laughing",
+     "look": [
+      0.8,
+      -0.5
+     ],
+     "y": 735,
+     "z": 0.8
+    }
+   ],
+   "burst": [
+    "peanuts",
+    "chestnut"
+   ],
+   "top": "red-heart",
+   "say": [
+    [
+     0.3,
+     3.8,
+     "but then they become *best friends*"
+    ]
+   ]
+  },
+  {
+   "lay": "two",
+   "s": 3.7,
+   "bg": "#EFE8D8",
+   "dots": [
+    [
+     960,
+     460,
+     980,
+     "rgba(229,57,43,.75)",
+     34
+    ]
+   ],
+   "mood": "fight",
+   "people": [
+    {
+     "who": "rahmat",
+     "face": "angry",
+     "look": [
+      0.8,
+      0
+     ],
+     "y": 600
+    },
+    {
+     "who": "other man",
+     "face": "angry",
+     "look": [
+      0.8,
+      0
+     ],
+     "y": 620,
+     "z": 0.92
+    }
+   ],
+   "burst": [
+    "coin"
+   ],
+   "say": [
+    [
+     0.3,
+     3.5,
+     "then he gets in a *fight over money*"
+    ]
+   ]
+  },
+  {
+   "lay": "time",
+   "s": 5,
+   "bg": "#23303F",
+   "dots": [
+    [
+     1330,
+     430,
+     760,
+     "rgba(191,211,230,.35)",
+     30
+    ]
+   ],
+   "place": "prison",
+   "lock": "chains",
+   "days": "calendar",
+   "words": "for years",
+   "who": {
+    "who": "rahmat",
+    "face": "sad",
+    "look": [
+     0.1,
+     0.6
+    ]
+   },
+   "say": [
+    [
+     0.3,
+     2.1,
+     "and goes to *jail*"
+    ]
+   ]
+  },
+  {
+   "lay": "meet",
+   "s": 4.5,
+   "bg": "#F4A9BC",
+   "dots": [
+    [
+     1300,
+     430,
+     860,
+     "rgba(229,57,43,.6)",
+     32
+    ]
+   ],
+   "who": "bride",
+   "face": "happy",
+   "look": [
+    0.4,
+    0.1
+   ],
+   "x": 960,
+   "name": "MINI",
+   "nameAt": 1,
+   "things": [
+    [
+     "rosette",
+     210,
+     1.3,
+     420,
+     250,
+     0.2,
+     960,
+     500
+    ],
+    [
+     "diya-lamp",
+     250,
+     1.42,
+     330,
+     600,
+     0,
+     960,
+     500
+    ],
+    [
+     "ring",
+     220,
+     1.54,
+     1560,
+     250,
+     0.2,
+     960,
+     500
+    ],
+    [
+     "bouquet",
+     270,
+     1.66,
+     1610,
+     610,
+     -0.15,
+     960,
+     500
+    ],
+    [
+     "sparkles",
+     180,
+     1.78,
+     640,
+     130,
+     0,
+     960,
+     500
+    ],
+    [
+     "wrapped-gift",
+     210,
+     1.9,
+     560,
+     820,
+     0.1,
+     960,
+     500
+    ],
+    [
+     "rosette",
+     180,
+     2.02,
+     1330,
+     150,
+     -0.3,
+     960,
+     500
+    ],
+    [
+     "diya-lamp",
+     210,
+     2.14,
+     1370,
+     830,
+     0.05,
+     960,
+     500
+    ]
+   ],
+   "say": [
+    [
+     0.3,
+     4.3,
+     "and the day he gets out and comes back,\nshe's *getting married*"
+    ]
+   ]
+  },
+  {
+   "lay": "words",
+   "s": 3.4,
+   "bg": "#2F5FD0",
+   "dots": [
+    [
+     1500,
+     640,
+     880,
+     "rgba(23,21,15,.5)",
+     34
+    ]
+   ],
+   "font": 158,
+   "lines": [
+    [
+     "She doesn't"
+    ],
+    [
+     "even remember",
+     1
+    ],
+    [
+     "him."
+    ]
+   ],
+   "who": {
+    "who": "rahmat",
+    "face": "sad",
+    "look": [
+     -0.4,
+     0.6
+    ],
+    "x": 1580,
+    "y": 640,
+    "z": 0.86
+   }
+  },
+  {
+   "lay": "thing",
+   "s": 5.6,
+   "bg": "#BFD3E6",
+   "dots": [
+    [
+     960,
+     440,
+     900,
+     "rgba(255,255,255,.8)",
+     30
+    ]
+   ],
+   "thing": "handprint",
+   "ring": 2.9,
+   "name": "his daughter's",
+   "nameAt": 3.2,
+   "nx": 1490,
+   "ny": 270,
+   "say": [
+    [
+     0.4,
+     2.7,
+     "and then he takes out this\n*tiny old piece of paper*"
+    ],
+    [
+     2.9,
+     5.4,
+     "it's his daughter's *handprint*"
+    ]
+   ]
+  },
+  {
+   "lay": "two",
+   "s": 3.5,
+   "bg": "#FFC21A",
+   "dots": [
+    [
+     1400,
+     430,
+     820,
+     "rgba(229,57,43,.55)",
+     32
+    ]
+   ],
+   "mood": "still",
+   "mid": "same age",
+   "people": [
+    {
+     "who": "bride",
+     "face": "happy",
+     "look": [
+      0.7,
+      0
+     ],
+     "y": 600,
+     "z": 0.86,
+     "name": "MINI"
+    },
+    {
+     "who": "girl",
+     "ink": 1,
+     "y": 600,
+     "z": 0.86,
+     "name": "HIS DAUGHTER"
+    }
+   ],
+   "say": [
+    [
+     0.3,
+     3.3,
+     "she'd be the *same age* now"
+    ]
+   ]
+  },
+  {
+   "lay": "way",
+   "s": 5.6,
+   "bg": "#EFE8D8",
+   "from": {
+    "who": "dad",
+    "face": "happy",
+    "look": [
+     0.8,
+     0
+    ],
+    "name": "MINI'S DAD"
+   },
+   "to": {
+    "who": "rahmat",
+    "face": "sad",
+    "then": "happy",
+    "look": [
+     0.5,
+     0
+    ],
+    "name": "RAHMAT"
+   },
+   "end": "house",
+   "wait": "girl",
+   "gives": "coin",
+   "say": [
+    [
+     0.3,
+     2.7,
+     "so mini's dad *gives him the money*"
+    ],
+    [
+     2.9,
+     5.4,
+     "to go *home to her*"
+    ]
+   ]
+  },
+  {
+   "lay": "unknown",
+   "s": 7,
+   "bg": "#E5392B",
+   "dots": [
+    [
+     960,
+     480,
+     960,
+     "rgba(23,21,15,.5)",
+     34
+    ]
+   ],
+   "who": "girl",
+   "end": 3.4,
+   "title": "Kabuliwala",
+   "still": "still ???   his daughter's name",
+   "credit": "",
+   "say": [
+    [
+     0.4,
+     3.4,
+     "i forgot *her name* though"
+    ]
+   ]
+  }
+ ]
+}

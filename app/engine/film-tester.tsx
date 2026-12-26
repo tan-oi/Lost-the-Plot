@@ -15,9 +15,9 @@ declare global {
   var filmEngine: { openFilm: typeof openFilm; saveMp4: typeof saveMp4 } | undefined;
 }
 
-export function FilmTester({ samples }: { samples: Sample[] }) {
+export function FilmTester({ samples }: { samples: Record<KitName, Sample[]> }) {
   const [kitName, setKitName] = useState<KitName>("color");
-  const [json, setJson] = useState(samples[0].json);
+  const [json, setJson] = useState(samples.color[0].json);
   const [film, setFilm] = useState<Film | null>(null);
   const [filmNumber, setFilmNumber] = useState(0);
   const [status, setStatus] = useState<"opening" | "ready" | "saving">("opening");
@@ -68,15 +68,16 @@ export function FilmTester({ samples }: { samples: Sample[] }) {
     const requests = lastRequest;
     // The film needs a real canvas, so it can only be opened here, in the browser.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    void open("color", samples[0].json);
+    void open("color", samples.color[0].json);
     return () => {
       requests.current++;
     };
   }, [samples]);
 
-  function openSample(sample: Sample) {
+  function openSample(kit: KitName, sample: Sample) {
+    setKitName(kit);
     setJson(sample.json);
-    void open(kitName, sample.json);
+    void open(kit, sample.json);
   }
 
   const isSaving = status === "saving";
@@ -90,7 +91,12 @@ export function FilmTester({ samples }: { samples: Sample[] }) {
           Kit
           <select
             value={kitName}
-            onChange={(event) => setKitName(event.target.value as KitName)}
+            disabled={isSaving}
+            onChange={(event) => {
+              // Every kit has its own kind of list, so start with one of its samples.
+              const kit = event.target.value as KitName;
+              openSample(kit, samples[kit][0]);
+            }}
             className="min-h-11 rounded-lg bg-white/10 px-3"
           >
             {kitNames.map((name) => (
@@ -100,12 +106,12 @@ export function FilmTester({ samples }: { samples: Sample[] }) {
             ))}
           </select>
         </label>
-        {samples.map((sample) => (
+        {samples[kitName].map((sample) => (
           <Button
             key={sample.title}
             colour="faint"
             disabled={isSaving}
-            onClick={() => openSample(sample)}
+            onClick={() => openSample(kitName, sample)}
           >
             {sample.title}
           </Button>

@@ -1,0 +1,162 @@
+{
+  "title": "Around the World in 80 Days",
+  "mood": "suspense",
+  "cast": {
+    "fogg": {
+      "name": "Fogg",
+      "body": "man",
+      "age": "adult",
+      "hair": "side",
+      "hairColour": "black",
+      "skin": "light",
+      "extra": "moustache",
+      "wears": ["suit", "hat"],
+      "top": "blue"
+    },
+    "club man": {
+      "body": "man",
+      "age": "old",
+      "build": "round",
+      "hair": "balding",
+      "hairColour": "grey",
+      "skin": "light",
+      "extra": "moustache",
+      "wears": "suit",
+      "top": "red"
+    },
+    "cop": {
+      "body": "man",
+      "age": "adult",
+      "build": "broad",
+      "hair": "short",
+      "skin": "light",
+      "wears": ["uniform", "cap"],
+      "top": "navy"
+    },
+    "aouda": {
+      "name": "Aouda",
+      "body": "woman",
+      "age": "adult",
+      "hair": "long",
+      "hairColour": "black",
+      "skin": "brown",
+      "wears": "sari",
+      "top": "red"
+    }
+  },
+  "scenes": [
+    {
+      "show": "meet",
+      "who": "fogg",
+      "face": "sly",
+      "doing": "stand",
+      "things": ["coin", "gem stone", "trophy"],
+      "says": "there's this *super rich guy*, fogg"
+    },
+    {
+      "show": "two",
+      "mood": "together",
+      "people": [
+        {
+          "who": "fogg",
+          "face": "sly"
+        },
+        {
+          "who": "club man",
+          "face": "laughing"
+        }
+      ],
+      "label": "bet?",
+      "says": "he's at his club and he just *bets everyone*"
+    },
+    {
+      "show": "thing",
+      "thing": "globe showing asia australia",
+      "label": "80 days",
+      "says": "he can go round the *whole world* in 80 days",
+      "ring": true
+    },
+    {
+      "show": "two",
+      "mood": "together",
+      "people": [
+        {
+          "who": "cop",
+          "face": "angry"
+        },
+        {
+          "who": "fogg",
+          "face": "calm"
+        }
+      ],
+      "says": "some cop's *following him* the entire time"
+    },
+    {
+      "show": "thing",
+      "thing": "bank",
+      "label": "robbed?",
+      "things": ["coin"],
+      "says": "cause he thinks he *robbed a bank*"
+    },
+    {
+      "show": "map",
+      "from": "London",
+      "to": ["India"],
+      "thing": "train",
+      "says": "then in india the train tracks *just end*"
+    },
+    {
+      "show": "act",
+      "people": [
+        {
+          "who": "fogg",
+          "doing": "ride",
+          "face": "laughing"
+        }
+      ],
+      "thing": "elephant",
+      "says": "so he buys an *elephant*"
+    },
+    {
+      "show": "two",
+      "mood": "friends",
+      "people": [
+        {
+          "who": "fogg",
+          "face": "happy"
+        },
+        {
+          "who": "aouda",
+          "face": "happy",
+          "then": "laughing"
+        }
+      ],
+      "things": ["sparkles"],
+      "says": "and he *saves this woman*, aouda"
+    },
+    {
+      "show": "time",
+      "who": "fogg",
+      "face": "worried",
+      "doing": "run",
+      "place": "house",
+      "things": ["mantelpiece clock"],
+      "label": "he's late",
+      "says": "then he *gets home*"
+    },
+    {
+      "show": "words",
+      "lines": ["He's lost", "*everything*"],
+      "who": "fogg",
+      "face": "sad"
+    },
+    {
+      "show": "thing",
+      "thing": "calendar",
+      "arrow": true,
+      "label": "extra day!",
+      "says": "except he went east, so he gets a *whole extra day*"
+    }
+  ],
+  "forgot": ["what was the cop's name?"]
+}

@@ -7,6 +7,19 @@ next-env.d.ts
 # Only the kit in use
 kits/*
 !kits/color
+!kits/paper
+
+# The drawings of the paper kit came to us on long lines
+kits/paper/parts
+kits/paper/films
+kits/paper/look/upi.js
+kits/paper/look/people.js
+kits/paper/look/layouts.js
+kits/paper/look/film.js
+kits/paper/look/where.js
+kits/paper/*.html
+kits/paper/build.mjs
+kits/paper/pictures.json
 
 # Data and instructions, not code
 kits/color/pictures.json
