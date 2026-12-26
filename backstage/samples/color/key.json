@@ -1,0 +1,109 @@
+{
+  "title": "The key",
+  "mood": "story",
+  "cast": {
+    "him": {
+      "age": "adult",
+      "hair": "curly",
+      "hairColour": "brown",
+      "skin": "brown",
+      "top": "red",
+      "bottom": "navy"
+    }
+  },
+  "shots": [
+    {
+      "shot": "far",
+      "place": "field",
+      "time": "sunset",
+      "people": [
+        {
+          "who": "him",
+          "face": "calm"
+        }
+      ],
+      "thing": "ship",
+      "says": "so his ship crashes on this island"
+    },
+    {
+      "shot": "close face",
+      "place": "field",
+      "time": "sunset",
+      "people": [
+        {
+          "who": "him",
+          "face": "surprised"
+        }
+      ],
+      "thing": "rusty key",
+      "says": "and he finds this old key"
+    },
+    {
+      "shot": "two together",
+      "place": "night hills",
+      "people": [
+        {
+          "who": "him",
+          "face": "worried"
+        }
+      ],
+      "creature": {
+        "kind": "wolf"
+      },
+      "says": "theres a wolf watching him the whole time"
+    },
+    {
+      "shot": "crowd",
+      "place": "night hills",
+      "creatures": [
+        {
+          "kind": "bat",
+          "count": "many",
+          "doing": "float"
+        }
+      ],
+      "says": "and like a million bats"
+    },
+    {
+      "shot": "far",
+      "place": "room",
+      "time": "night",
+      "people": [
+        {
+          "who": "him",
+          "holds": "candle",
+          "doing": "hold",
+          "face": "thinking"
+        }
+      ],
+      "thing": "treasure chest",
+      "says": "he gets into this old house with a candle"
+    },
+    {
+      "shot": "big reveal",
+      "place": "room",
+      "time": "night",
+      "people": [
+        {
+          "who": "him",
+          "face": "surprised"
+        }
+      ],
+      "thing": "crown",
+      "says": "and there is a crown in there"
+    },
+    {
+      "shot": "close face",
+      "place": "room",
+      "time": "night",
+      "people": [
+        {
+          "who": "him",
+          "face": "thinking"
+        }
+      ],
+      "thing": "flumbulator",
+      "says": "and some weird machine, no idea what it was"
+    }
+  ]
+}

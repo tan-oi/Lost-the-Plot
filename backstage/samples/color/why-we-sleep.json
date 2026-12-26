@@ -1,0 +1,160 @@
+{
+  "title": "Why We Sleep",
+  "by": "Matthew Walker",
+  "ramble": "so when you sleep your brain isn't resting at all, it's super busy. it's sorting the whole day. keeps some stuff, throws the rest out. that's why if you stay up before an exam you forget everything. and it literally washes itself, like there's liquid going through it. oh and every animal sleeps. even fish. and dreams, dreams are for... no i don't remember what dreams are for",
+  "look": "colour",
+  "mood": "science",
+  "cast": {
+    "me": {
+      "age": "teen",
+      "hair": "curly",
+      "hairColour": "black",
+      "skin": "tan",
+      "top": "teal"
+    }
+  },
+  "shots": [
+    {
+      "shot": "far",
+      "place": "room",
+      "time": "night",
+      "people": [
+        {
+          "who": "me",
+          "doing": "lie down",
+          "face": "asleep"
+        }
+      ],
+      "camera": "push in",
+      "says": "so when you sleep, your brain isn't resting at all",
+      "seconds": 4.8
+    },
+    {
+      "shot": "crowd",
+      "place": "inside body",
+      "time": "day",
+      "creatures": [
+        {
+          "kind": "letter",
+          "doing": "bounce"
+        },
+        {
+          "kind": "star",
+          "doing": "bounce"
+        }
+      ],
+      "thing": {
+        "what": "brain",
+        "face": "delighted"
+      },
+      "says": "it's super busy",
+      "seconds": 4,
+      "transition": "cut"
+    },
+    {
+      "shot": "travel through",
+      "place": "inside body",
+      "time": "night",
+      "creatures": [
+        {
+          "kind": "letter",
+          "count": 6
+        }
+      ],
+      "says": "it's sorting the whole day. keeps some stuff, throws the rest out",
+      "seconds": 6
+    },
+    {
+      "shot": "far",
+      "place": "school",
+      "time": "day",
+      "people": [
+        {
+          "who": "me",
+          "doing": "shrug",
+          "face": "worried"
+        }
+      ],
+      "thing": "book",
+      "camera": "fast zoom",
+      "says": "that's why if you stay up before an exam you forget everything",
+      "seconds": 5.4,
+      "transition": "wipe"
+    },
+    {
+      "shot": "close face",
+      "place": "inside body",
+      "time": "day",
+      "thing": {
+        "what": "brain",
+        "face": "happy"
+      },
+      "creatures": [
+        {
+          "kind": "air",
+          "count": 6
+        }
+      ],
+      "says": "and it literally washes itself, like there's liquid going through it",
+      "seconds": 5.6
+    },
+    {
+      "shot": "far",
+      "place": "field",
+      "time": "night",
+      "creatures": [
+        {
+          "kind": "elephant",
+          "doing": "sleep",
+          "face": "asleep"
+        },
+        {
+          "kind": "lion",
+          "doing": "sleep",
+          "face": "asleep"
+        },
+        {
+          "kind": "dog",
+          "doing": "sleep",
+          "face": "asleep"
+        }
+      ],
+      "says": "oh and every animal sleeps",
+      "seconds": 4.4
+    },
+    {
+      "shot": "close face",
+      "place": "underwater",
+      "creature": {
+        "kind": "fish",
+        "doing": "sleep",
+        "face": "asleep"
+      },
+      "says": "even fish",
+      "seconds": 3,
+      "transition": "cut"
+    },
+    {
+      "shot": "far",
+      "place": "room",
+      "time": "night",
+      "people": [
+        {
+          "who": "me",
+          "face": "thinking",
+          "doing": "think"
+        }
+      ],
+      "creature": {
+        "kind": "fluff",
+        "doing": "float"
+      },
+      "thing": "moon",
+      "unknown": {
+        "between": ["fluff", "moon"]
+      },
+      "says": "but dreams... i don't remember what dreams are for",
+      "seconds": 6
+    }
+  ]
+}

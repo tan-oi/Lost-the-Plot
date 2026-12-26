@@ -1,0 +1,253 @@
+{
+  "title": "Kabuliwala",
+  "by": "Rabindranath Tagore",
+  "ramble": "it's about this little girl, mini, who never stops talking. and there's this huge guy from kabul, rahmat, who sells dry fruits, and she's terrified of him. but then they become best friends. then he gets in a fight over money and goes to jail. for years. and the day he gets out and comes back, she's getting married. and she doesn't even remember him. and then he takes out this tiny old piece of paper. it's his daughter's handprint. she'd be the same age now. so mini's dad gives him the money to go home to her. i forgot her name though",
+  "look": "colour",
+  "mood": "story",
+  "cast": {
+    "mini": {
+      "age": "kid",
+      "hair": "bob",
+      "hairColour": "black",
+      "skin": "brown",
+      "top": "yellow",
+      "wears": "dress"
+    },
+    "rahmat": {
+      "age": "adult",
+      "build": "broad",
+      "height": "tall",
+      "hair": "curly",
+      "hairColour": "black",
+      "skin": "tan",
+      "top": "brown",
+      "bottom": "navy",
+      "wears": ["coat", "hat"],
+      "extra": ["beard"]
+    },
+    "old rahmat": {
+      "age": "old",
+      "build": "broad",
+      "height": "tall",
+      "hair": "curly",
+      "hairColour": "grey",
+      "skin": "tan",
+      "top": "brown",
+      "bottom": "navy",
+      "wears": ["coat", "hat"],
+      "extra": ["beard"]
+    },
+    "bride": {
+      "age": "adult",
+      "hair": "bun",
+      "hairColour": "black",
+      "skin": "brown",
+      "top": "red",
+      "wears": "dress"
+    },
+    "dad": {
+      "age": "adult",
+      "hair": "swoop",
+      "hairColour": "black",
+      "skin": "brown",
+      "top": "white",
+      "extra": ["glasses"]
+    },
+    "man": {
+      "build": "thin",
+      "hair": "swoop",
+      "hairColour": "black",
+      "skin": "tan",
+      "top": "purple"
+    }
+  },
+  "shots": [
+    {
+      "shot": "far",
+      "place": "room",
+      "time": "day",
+      "people": [
+        {
+          "who": "mini",
+          "doing": "talk",
+          "face": "delighted"
+        },
+        {
+          "who": "dad",
+          "doing": "read",
+          "holds": "book",
+          "face": "calm"
+        }
+      ],
+      "says": "there's this little girl, mini, who never stops talking",
+      "seconds": 4.6
+    },
+    {
+      "shot": "two together",
+      "place": "city street",
+      "time": "day",
+      "people": [
+        {
+          "who": "rahmat",
+          "face": "happy",
+          "doing": "wave"
+        },
+        {
+          "who": "mini",
+          "face": "worried",
+          "doing": "shiver"
+        }
+      ],
+      "says": "and this huge guy from kabul, rahmat, who sells dry fruits. she's terrified of him",
+      "seconds": 6
+    },
+    {
+      "shot": "two together",
+      "place": "city street",
+      "time": "sunset",
+      "people": [
+        {
+          "who": "rahmat",
+          "doing": "give",
+          "face": "laughing"
+        },
+        {
+          "who": "mini",
+          "doing": "take",
+          "face": "laughing"
+        }
+      ],
+      "thing": "peanuts",
+      "says": "but then they become best friends",
+      "seconds": 4.6,
+      "transition": "wipe"
+    },
+    {
+      "shot": "two together",
+      "place": "city street",
+      "time": "night",
+      "people": [
+        {
+          "who": "rahmat",
+          "doing": "fight",
+          "face": "angry"
+        },
+        {
+          "who": "man",
+          "doing": "fight",
+          "face": "angry"
+        }
+      ],
+      "camera": "shake",
+      "says": "then he gets in a fight over money",
+      "seconds": 3.6,
+      "transition": "cut"
+    },
+    {
+      "shot": "far",
+      "place": "jail",
+      "time": "night",
+      "people": [
+        {
+          "who": "rahmat",
+          "doing": "sit",
+          "face": "sad"
+        }
+      ],
+      "camera": "pull back",
+      "says": "and goes to jail. for years",
+      "seconds": 4.8,
+      "transition": "fade"
+    },
+    {
+      "shot": "two together",
+      "place": "feast",
+      "time": "day",
+      "people": [
+        {
+          "who": "old rahmat",
+          "face": "happy",
+          "turns_to": "sad"
+        },
+        {
+          "who": "bride",
+          "face": "calm"
+        }
+      ],
+      "says": "the day he comes back, she's getting married. she doesn't even remember him",
+      "seconds": 6,
+      "transition": "fade"
+    },
+    {
+      "shot": "close face",
+      "place": "feast",
+      "time": "day",
+      "people": [
+        {
+          "who": "old rahmat",
+          "face": "sad"
+        }
+      ],
+      "thing": {
+        "what": "money",
+        "state": "plain"
+      },
+      "camera": "push in",
+      "says": "then he takes out this tiny old piece of paper",
+      "seconds": 4.6
+    },
+    {
+      "shot": "big reveal",
+      "place": "night hills",
+      "thing": {
+        "what": "money",
+        "state": "plain"
+      },
+      "becomes": {
+        "what": "handprint"
+      },
+      "says": "it's his daughter's handprint",
+      "seconds": 5
+    },
+    {
+      "shot": "two together",
+      "place": "room",
+      "time": "night",
+      "people": [
+        {
+          "who": "dad",
+          "doing": "give",
+          "face": "sad"
+        },
+        {
+          "who": "old rahmat",
+          "doing": "take",
+          "face": "sad"
+        }
+      ],
+      "thing": "money",
+      "says": "so mini's dad gives him the money to go home to her",
+      "seconds": 5
+    },
+    {
+      "shot": "far",
+      "place": "desert",
+      "time": "sunset",
+      "people": [
+        {
+          "who": "old rahmat",
+          "face": "happy",
+          "doing": "wave"
+        },
+        {
+          "age": "kid",
+          "face": "???"
+        }
+      ],
+      "unknown": "person",
+      "says": "i forgot her name though",
+      "seconds": 5.5,
+      "transition": "fade"
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "title": "Around the World in 80 Days",
+  "by": "Jules Verne",
+  "ramble": "okay so there's this super rich guy, fogg, and he's at his club and he just bets everyone he can go round the whole world in 80 days. and he leaves that same night. and some cop is following him the entire time, i forgot his name, cause he thinks he robbed a bank. then in india the train tracks just end so he buys an elephant. and he saves this woman, aouda. then he gets home and he's late. so he's lost everything. except he went east. so he got a whole extra day",
+  "look": "colour",
+  "mood": "story",
+  "cast": {
+    "fogg": {
+      "age": "adult",
+      "build": "thin",
+      "height": "tall",
+      "hair": "short",
+      "hairColour": "brown",
+      "skin": "light",
+      "top": "navy",
+      "bottom": "navy",
+      "wears": ["suit", "hat"],
+      "extra": ["moustache"]
+    },
+    "aouda": {
+      "age": "adult",
+      "hair": "long",
+      "hairColour": "black",
+      "skin": "brown",
+      "top": "pink",
+      "wears": "dress"
+    },
+    "friend": {
+      "build": "round",
+      "hair": "balding",
+      "hairColour": "grey",
+      "age": "old",
+      "skin": "light",
+      "top": "plum",
+      "wears": "suit"
+    },
+    "other": {
+      "hair": "swoop",
+      "hairColour": "ginger",
+      "skin": "light",
+      "top": "green",
+      "wears": "suit",
+      "extra": ["glasses"]
+    }
+  },
+  "shots": [
+    {
+      "shot": "far",
+      "place": "room",
+      "time": "night",
+      "people": [
+        {
+          "who": "friend",
+          "face": "laughing"
+        },
+        {
+          "who": "fogg",
+          "doing": "point",
+          "face": "sly"
+        },
+        {
+          "who": "other",
+          "doing": "shrug",
+          "face": "surprised"
+        }
+      ],
+      "says": "so this super rich guy, fogg, is at his club and he just bets everyone",
+      "seconds": 5
+    },
+    {
+      "shot": "big reveal",
+      "place": "space",
+      "thing": "globe",
+      "people": [
+        {
+          "who": "fogg",
+          "face": "calm"
+        }
+      ],
+      "says": "he can go round the whole world in 80 days",
+      "seconds": 4.8
+    },
+    {
+      "shot": "travel through",
+      "place": "city street",
+      "time": "night",
+      "people": [
+        {
+          "who": "fogg",
+          "doing": "run",
+          "face": "delighted"
+        }
+      ],
+      "says": "and he leaves that same night",
+      "seconds": 4,
+      "transition": "wipe"
+    },
+    {
+      "shot": "far",
+      "place": "station",
+      "time": "night",
+      "people": [
+        {
+          "who": "fogg",
+          "doing": "stand",
+          "face": "calm"
+        },
+        {
+          "face": "???"
+        }
+      ],
+      "unknown": "person",
+      "says": "some cop's following him the entire time. i forgot his name",
+      "seconds": 5
+    },
+    {
+      "shot": "travel through",
+      "place": "forest",
+      "time": "day",
+      "people": [
+        {
+          "who": "fogg",
+          "doing": "ride",
+          "face": "calm"
+        }
+      ],
+      "creature": "elephant",
+      "says": "in india the train tracks just end. so he buys an elephant",
+      "seconds": 5.6,
+      "transition": "wipe"
+    },
+    {
+      "shot": "two together",
+      "place": "village",
+      "time": "sunset",
+      "people": [
+        {
+          "who": "aouda",
+          "face": "happy"
+        },
+        {
+          "who": "fogg",
+          "face": "happy",
+          "doing": "talk"
+        }
+      ],
+      "says": "and he saves this woman, aouda",
+      "seconds": 4.4
+    },
+    {
+      "shot": "close face",
+      "place": "room",
+      "time": "night",
+      "people": [
+        {
+          "who": "fogg",
+          "face": "sad"
+        }
+      ],
+      "camera": "push in",
+      "says": "then he gets home and he's late. he's lost everything",
+      "seconds": 5,
+      "transition": "fade"
+    },
+    {
+      "shot": "far",
+      "place": "field",
+      "time": ["night", "day"],
+      "people": [
+        {
+          "who": "fogg",
+          "doing": "cheer",
+          "face": "thinking",
+          "turns_to": "delighted"
+        },
+        {
+          "who": "aouda",
+          "doing": "cheer",
+          "face": "calm",
+          "turns_to": "delighted"
+        }
+      ],
+      "thing": "sun",
+      "says": "except he went east. so he got a whole extra day",
+      "seconds": 6.5
+    }
+  ]
+}
