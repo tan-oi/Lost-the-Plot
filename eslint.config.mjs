@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The kits are not checked, only our own code is.
+    "kits/**",
+    "public/engine/**",
   ]),
 ]);
 
