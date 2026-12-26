@@ -16,6 +16,8 @@ export function Recorder() {
   const [status, setStatus] = useState<Status>("ready");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [story, setStory] = useState("");
+  const [english, setEnglish] = useState("");
+  const [isTranslating, setIsTranslating] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(longestTalk);
   const [problem, setProblem] = useState("");
   const listener = useRef<Listener | null>(null);
@@ -45,6 +47,7 @@ export function Recorder() {
     setProblem("");
     setTurns([]);
     setStory("");
+    setEnglish("");
     setSecondsLeft(longestTalk);
 
     const heard: Turn[] = [];
@@ -76,6 +79,24 @@ export function Recorder() {
     void listener.current?.stop();
   }
 
+  async function translateStory() {
+    setIsTranslating(true);
+    setProblem("");
+    try {
+      const response = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: story }),
+      });
+      const answer = await response.json();
+      if (!response.ok) throw new Error(answer.problem);
+      setEnglish(answer.english);
+    } catch (error) {
+      setProblem(explain(error));
+    }
+    setIsTranslating(false);
+  }
+
   const isListening = status === "listening";
 
   return (
@@ -88,7 +109,7 @@ export function Recorder() {
             Stop
           </Button>
         ) : (
-          <Button colour="yellow" disabled={status !== "ready"} onClick={start}>
+          <Button colour="yellow" disabled={status !== "ready" || isTranslating} onClick={start}>
             {story ? "Record again" : "Record"}
           </Button>
         )}
@@ -103,14 +124,29 @@ export function Recorder() {
       )}
 
       {status === "ready" && story ? (
-        <label className="grid gap-2">
-          Your words. Change anything that is wrong.
-          <textarea
-            value={story}
-            onChange={(event) => setStory(event.target.value)}
-            className="h-64 rounded-xl bg-black/40 p-4 text-lg"
-          />
-        </label>
+        <>
+          <label className="grid gap-2">
+            Your words. Change anything that is wrong.
+            <textarea
+              value={story}
+              readOnly={isTranslating}
+              onChange={(event) => {
+                setStory(event.target.value);
+                setEnglish(""); // the old translation no longer fits
+              }}
+              className="h-64 rounded-xl bg-black/40 p-4 text-lg"
+            />
+          </label>
+          <Button
+            colour="white"
+            className="justify-self-start"
+            disabled={isTranslating}
+            onClick={translateStory}
+          >
+            {isTranslating ? "Translating" : "Translate to English"}
+          </Button>
+          {english && <p className="rounded-xl bg-white/10 p-4 text-lg">{english}</p>}
+        </>
       ) : (
         <div className="min-h-64 rounded-xl bg-black/40 p-4 text-lg">
           {turns.map((turn, index) => (
