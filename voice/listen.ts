@@ -1,12 +1,19 @@
 import type { DictateMessage } from "./dictate";
 import { openMicrophone } from "./microphone";
 
-export async function listen(onMessage: (message: DictateMessage) => void) {
+type OnMessage = (message: DictateMessage) => void;
+/** Gets a number from 0 (silent) to 1 (very loud), about 10 times per second. */
+type OnLoudness = (loudness: number) => void;
+
+export async function listen(onMessage: OnMessage, onLoudness?: OnLoudness) {
   let socket: WebSocket | undefined;
   let isStopping = false;
   let isOver = false;
 
-  const turnMicrophoneOff = await openMicrophone(send);
+  const turnMicrophoneOff = await openMicrophone((sound) => {
+    onLoudness?.(loudnessOf(sound));
+    send(sound);
+  });
 
   try {
     socket = await connect("/api/dictate");
@@ -48,6 +55,12 @@ export async function listen(onMessage: (message: DictateMessage) => void) {
     socket?.close();
     void stop();
   }
+}
+
+function loudnessOf(sound: ArrayBuffer) {
+  const samples = new Int16Array(sound);
+  const total = samples.reduce((sum, sample) => sum + (sample / 32768) ** 2, 0);
+  return Math.min(1, Math.sqrt(total / samples.length) * 7);
 }
 
 async function connect(path: string) {
