@@ -1,4 +1,4 @@
-import { beingRead, dayOf, type Book } from "./book";
+import { beingRead, dayOf, type Book, type BookInfo } from "./book";
 
 // The words on the screens.
 
@@ -49,6 +49,11 @@ export function historyLine(book: Book, status: Status) {
   return book.isFinished
     ? `You finished it in ${many(count, "day")}`
     : `${many(count, "clip")} so far`;
+}
+
+/** Shows which book Open Library found, so they can say if it is another one. */
+export function foundLine({ title, author, year }: Extract<BookInfo, { status: "found" }>) {
+  return `Found it! ${title}${author && ` by ${author}`}${year ? `, ${year}` : ""}`;
 }
 
 export function recordLabel(book: Book, status: Status) {

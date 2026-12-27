@@ -1,4 +1,4 @@
-import { assign, sendTo, setup, stopChild, type ActorRefFrom } from "xstate";
+import { assign, sendTo, setup, spawnChild, stopChild, type ActorRefFrom } from "xstate";
 import {
   addMovie,
   addNextClip,
@@ -7,6 +7,7 @@ import {
   changeStyle,
   drawingsIn,
   finish,
+  forgetInfo,
   forgetWords,
   keepNextClip,
   moveToFront,
@@ -21,12 +22,14 @@ import { pictureOf } from "@/books/pictures";
 import type { Film } from "@/engine";
 import { putTurn, wordsOf, type Turns } from "@/voice/turns";
 import {
+  bookFinder,
   filmOpener,
   microphone,
   player,
   roomOpener,
   shelfLoader,
   videoSaver,
+  type LookUpNews,
   type MicrophoneEvent,
   type OpenedFilm,
   type Showing,
@@ -63,6 +66,7 @@ type Context = {
 export type AppEvent =
   | MicrophoneEvent
   | DayNews
+  | LookUpNews
   | { type: "TURN"; by: 1 | -1 }
   | { type: "TURN_TO"; bookId: string }
   | { type: "OPEN_BOOK"; bookId: string }
@@ -83,6 +87,7 @@ export type AppEvent =
         | "TRY_AGAIN"
         | "START_OVER"
         | "CHANGE_STYLE"
+        | "NOT_THIS_ONE"
         | "SEE_CLIPS"
         | "WATCH_TODAY"
         | "MAKE_MOVIE"
@@ -96,6 +101,8 @@ export type AppEvent =
         | "VIDEO_SAVED"
         | "VIDEO_FAILED";
     };
+
+export const finderOf = (bookId: string) => `finder of ${bookId}`;
 
 export const openBook = ({ books, bookId }: Context) => books.find((book) => book.id === bookId)!;
 
@@ -130,6 +137,7 @@ export const appMachine = setup({
     filmOpener,
     player,
     videoSaver,
+    bookFinder,
   },
   guards: {
     cameFromLibrary: ({ context }) => context.cameFrom === "library",
@@ -185,6 +193,11 @@ export const appMachine = setup({
           ]),
         ),
     }),
+    findBook: spawnChild("bookFinder", {
+      id: ({ context }) => finderOf(context.bookId!),
+      input: ({ context }) => openBook(context),
+    }),
+
     tellDay: sendTo(
       ({ context }) => context.days[context.bookId!],
       (_, event: DayEvent) => event,
@@ -232,6 +245,12 @@ export const appMachine = setup({
       actions: assign({
         books: ({ context, event }) =>
           changeBook(context.books, event.bookId, (book) => addNextClip(book, event.clip)),
+      }),
+    },
+    LOOKED_UP: {
+      actions: assign({
+        books: ({ context, event }) =>
+          changeBook(context.books, event.bookId, (book) => ({ ...book, info: event.info })),
       }),
     },
   },
@@ -293,6 +312,7 @@ export const appMachine = setup({
               };
             }),
             "startDays",
+            "findBook",
           ],
         },
         BACK: "home",
@@ -317,6 +337,7 @@ export const appMachine = setup({
         BACK: [{ guard: "cameFromLibrary", target: "library" }, { target: "home" }],
         RECORD: "today",
         SEE_CLIPS: "clips",
+        NOT_THIS_ONE: { actions: { type: "changeOpenBook", params: () => forgetInfo } },
         WATCH_TODAY: { target: "watching", actions: watchToday },
         MAKE_MOVIE: "movie",
         WATCH_MOVIE: { target: "watching", actions: assign({ showing: { kind: "movie" } }) },

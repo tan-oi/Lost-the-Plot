@@ -39,6 +39,9 @@ export function AddBook() {
           autoFocus
         />
         <Field label="Who wrote it, if you know" name="author" maxLength={50} />
+        <p className="text-center text-[15px] text-balance text-soft">
+          The right title and author help us make better videos.
+        </p>
         <Pill className="w-full">Add this book</Pill>
       </form>
     </Screen>

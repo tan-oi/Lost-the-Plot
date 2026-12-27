@@ -1,7 +1,7 @@
 "use client";
 
 import { createActorContext, useSelector } from "@xstate/react";
-import { openBook as findOpenBook, appMachine } from "./app-machine";
+import { openBook as findOpenBook, appMachine, finderOf } from "./app-machine";
 import type { Book } from "@/books/book";
 import { statusOf } from "./day-machine";
 
@@ -18,6 +18,10 @@ export function useStatus(book: Book) {
   const day = App.useSelector(({ context }) => context.days[book.id]);
   return useSelector(day, statusOf);
 }
+
+/** Are we looking for this book on Open Library now? After a refresh, nobody is looking any more. */
+export const useIsFinding = (book: Book) =>
+  App.useSelector(({ children }) => !book.info && finderOf(book.id) in children);
 
 /** The drawings for today's clip: which are ready, and which are still being made. */
 export function useDrawing(book: Book) {

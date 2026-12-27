@@ -1,7 +1,7 @@
 import type { Book } from "@/books/book";
-import { clipsLabel, historyLine, recordLabel, type Status } from "@/books/texts";
+import { clipsLabel, foundLine, historyLine, recordLabel, type Status } from "@/books/texts";
 import { bookCoverPlace, bookPlace, bookStagePlace } from "../ink/places";
-import { App, useOpenBook, useStatus } from "../machine/app-context";
+import { App, useIsFinding, useOpenBook, useStatus } from "../machine/app-context";
 import type { AppEvent } from "../machine/app-machine";
 import { StandingBook } from "../parts/book-3d";
 import { BackButton, LinkButton, Pill } from "../parts/buttons";
@@ -12,9 +12,12 @@ export function BookPage() {
   const app = App.useActorRef();
   const book = useOpenBook();
   const status = useStatus(book);
+  const isFinding = useIsFinding(book);
   const count = book.clips.length;
   const onFilm = count > 0;
   const main = mainAction(book, status);
+  // Only day one uses what we found.
+  const isNew = count === 0 && status === "asking";
 
   return (
     <Screen
@@ -36,6 +39,19 @@ export function BookPage() {
         <p role="status" className={`mt-1.5 ${onFilm ? "" : "text-soft"}`}>
           {historyLine(book, status)}
         </p>
+        {isNew && (
+          <p role="status" className="leading-11 text-soft">
+            {isFinding && "Finding your book…"}
+            {book.info?.status === "found" && (
+              <>
+                {foundLine(book.info)}
+                <LinkButton onClick={() => app.send({ type: "NOT_THIS_ONE" })}>
+                  not this one
+                </LinkButton>
+              </>
+            )}
+          </p>
+        )}
       </div>
 
       <div className="m-auto grid w-full max-w-85 justify-items-center gap-2 pt-5 wide:max-w-130 [@media(max-height:680px)]:pt-3">

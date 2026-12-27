@@ -24,6 +24,8 @@ export type Book = {
   colour: string;
   /** The look of the films. Picked on day one, then the book keeps it. */
   style: KitName;
+  /** What Open Library knows about it. It is missing while we still look. */
+  info?: BookInfo;
   isFinished: boolean;
   hasMovie: boolean;
   /** Our own example book. A new visitor gets it, so there is something to watch. */
@@ -31,6 +33,10 @@ export type Book = {
   clips: Clip[];
   next: NextDay | null;
 };
+
+export type BookInfo =
+  | { status: "found"; title: string; author: string; year?: number; subjects: string[] }
+  | { status: "not found" };
 
 const inkColour = "#0b0b0b";
 
@@ -64,6 +70,8 @@ export const finished = (books: Book[]) => books.filter((book) => book.isFinishe
 
 export const say = (book: Book, words: string): Book => ({ ...book, next: { words } });
 export const forgetWords = (book: Book): Book => ({ ...book, next: null });
+/** Open Library found another book with the same name. */
+export const forgetInfo = (book: Book): Book => ({ ...book, info: { status: "not found" } });
 export const changeStyle = (book: Book): Book => ({
   ...book,
   style: book.style === "color" ? "paper" : "color",

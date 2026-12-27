@@ -1,5 +1,5 @@
 import { fromCallback, fromPromise } from "xstate";
-import type { Book } from "@/books/book";
+import type { Book, BookInfo } from "@/books/book";
 import { makeClip, openClip, openMovie, type ClipOrder } from "@/books/clip-films";
 import { loadPictures } from "@/books/pictures";
 import { loadBooks } from "@/books/storage";
@@ -75,6 +75,30 @@ function explain(error: unknown) {
   if (name === "NotAllowedError") return "The mic is blocked here. Allow it, or type instead.";
   if (name === "NotFoundError") return "No mic found. You can type instead.";
   return "The mic did not start. Try again, or type instead.";
+}
+
+export type LookUpNews = { type: "LOOKED_UP"; bookId: string; info: BookInfo };
+
+/** Looks up a new book, while they already use the app. If that breaks, the book is just not found. */
+export const bookFinder = fromCallback<{ type: "none" }, Book>(({ input: book, sendBack }) => {
+  const tell = (info: BookInfo) =>
+    sendBack({ type: "LOOKED_UP", bookId: book.id, info } satisfies LookUpNews);
+
+  askForBook(book).then(tell, (error) => {
+    console.warn("Find book:", error);
+    tell({ status: "not found" });
+  });
+});
+
+async function askForBook({ title, author }: Book): Promise<BookInfo> {
+  const response = await fetch("/api/find-book", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title, author }),
+  });
+  const answer = await response.json();
+  if (!response.ok) throw new Error(answer.problem);
+  return answer;
 }
 
 export const clipMaker = fromPromise(({ input }: { input: ClipOrder }) => makeClip(input));
