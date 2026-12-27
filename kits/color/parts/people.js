@@ -516,6 +516,9 @@
   });
 
   // ---- what they're doing. Hands are where the hands go, from the shoulders' midpoint. f = feet [x, lift].
+  // face: where a hand touches the face, from the middle of the head, so it fits every age. touch = how much it does, 0 to 1.
+  // duck: how far the head sinks between the shoulders. stretch: how much longer the arms may get, like in a cartoon.
+  // loose: the elbow follows the hand smoothly between hanging and raised.
   const s = Math.sin;
   const D = (S.doing = {
     stand: (t) => ({ L: [-71, 116 + s(t * 2)], R: [71, 116 + s(t * 2)] }),
@@ -546,14 +549,18 @@
     think: (t) => ({
       L: [44, 92],
       R: [30, -6 + 2 * s(t * 2)],
+      face: { R: [30, 107 + 2 * s(t * 2)] },
+      touch: 1,
       elbowAt: [26, 72],
       eR: 1,
       front: 1,
       tilt: 0.07,
     }),
     cheer: (t) => ({
-      L: [-138 + 6 * s(t * 9), -58],
-      R: [138 - 6 * s(t * 9 + 0.7), -58],
+      L: [-134 + 9 * s(t * 9), -112 + 5 * s(t * 9 + 1)],
+      R: [134 - 9 * s(t * 9 + 0.7), -112 + 5 * s(t * 9 + 1.7)],
+      stretch: 0.42,
+      up: 10,
       bob: Math.abs(s(t * 5)) * 26,
       open: 1,
       late: 1,
@@ -583,25 +590,35 @@
       front: 1,
       grip: [132, 14],
     }),
+    // up, hold it, down, rest. Not a loop of flapping
     shrug: (t) => {
-      const u = 0.5 + 0.5 * s(t * 2.2);
+      const c = t % 3.6,
+        k = B.sm(pr(c, 0.15, 0.5)) * (1 - B.sm(pr(c, 1.7, 2.15)));
       return {
-        L: [-112, 48 - 12 * u],
-        R: [112, 48 - 12 * u],
-        open: 1,
-        up: 9 * u,
-        tilt: 0.06,
-        eR: 1,
+        L: [-71 - 41 * k, 116 - 72 * k],
+        R: [71 + 41 * k, 116 - 72 * k],
+        open: k > 0.45,
+        up: 11 * k,
+        tilt: 0.07 * k,
+        loose: 1,
       };
     },
     look_up: (t) => ({ L: [-71, 116], R: [71, 116], nod: -0.6 }),
-    talk: (t) => ({
-      L: [-104 + 6 * s(t * 3.1), 66 + 9 * s(t * 2.7)],
-      R: [112 + 8 * s(t * 3.7), 40 + 14 * s(t * 2.9 + 1)],
-      open: 1,
-      talk: 1,
-      eR: 1,
-    }),
+    // one hand makes a point, holds it, drops, then the other. They rest in between, the way people really talk
+    talk: (t) => {
+      const c = (t + 0.1) % 5.2,
+        r = B.sm(pr(c, 0.1, 0.42)) * (1 - B.sm(pr(c, 2.05, 2.5))),
+        l = B.sm(pr(c, 2.75, 3.1)) * (1 - B.sm(pr(c, 4.2, 4.65))),
+        beat = B.sm(pr(c, 1.05, 1.22)) * (1 - B.sm(pr(c, 1.3, 1.55)));
+      return {
+        L: [-71 - 17 * l, 116 - 70 * l],
+        R: [71 + 25 * r, 116 - 76 * r + 14 * beat * r],
+        open: r > 0.45 || l > 0.45,
+        talk: 1,
+        tilt: 0.02 * (r - l),
+        loose: 1,
+      };
+    },
     read: (t) => ({ L: [-22, 56], R: [82, 56], front: 1, grip: [30, 58], nod: 0.45, read: 1 }),
     shiver: (t) => {
       const j = s(t * 41) * 2.6,
@@ -616,19 +633,29 @@
       };
     },
     sit: (t) => ({ L: [22, 92 + s(t * 2)], R: [92, 88 + s(t * 2)], sit: 1, front: 1 }),
+    // both fists rub the eyes. Then the hands come down for a moment, we see the wet face, and up they go again
     cry: (t) => {
-      const j = s(t * 13) * (0.5 + 0.5 * s(t * 1.9)),
-        w = s(t * 5.5);
+      const c = t % 4.6,
+        down = B.sm(pr(c, 2.7, 3.15)) * (1 - B.sm(pr(c, 3.9, 4.4))),
+        sob = Math.pow(Math.max(0, s(t * 4.2)), 3), // a short jerk, then a rest
+        q = t * 8.5,
+        rub = 1 - down;
       return {
-        L: [-71, 112 + j * 2],
-        R: [44 + 7 * w, -46 + 5 * Math.abs(w)],
+        L: [-30, 58 - 3 * sob],
+        R: [34, 54 - 3 * sob],
+        face: {
+          L: [-42 + 6 * s(q), 32 + 5 * Math.cos(q)],
+          R: [46 - 6 * s(q + 0.5), 32 + 5 * Math.cos(q + 0.5)],
+        },
+        touch: rub,
+        duck: 13 + 5 * sob,
         late: 1,
         cry: 1,
         nod: 0.35,
-        up: 5 + 3 * j,
-        bob: j * 2,
-        tilt: 0.05 + 0.02 * j,
-        lean: 0.03,
+        up: 12 + 9 * sob,
+        bob: -3 * sob,
+        tilt: 0.035 * s(t * 1.7),
+        lean: 0.02,
       };
     },
     // fight and hug take two. On their own they shadow-box, or hold themselves. See B.pairUp
@@ -1003,7 +1030,7 @@
           ry = kid ? 32 : 30;
         if (F.squeeze) {
           B.arc(ex, ey + 9, 19, Math.PI * 1.1, Math.PI * 1.9, 9, "#2A1247");
-        } else if (F.lt >= 1) {
+        } else if (F.lt >= 1 || p.eyesShut) {
           B.arc(ex, ey - 6, 19, Math.PI * 0.12, Math.PI * 0.88, 7, "#4A1638");
         } else {
           const lid = F.lt,
@@ -1386,7 +1413,11 @@
       w = (x, y) => [v(x[0], y[0]), v(x[1], y[1])];
     o.L = w(a.L, b.L);
     o.R = w(a.R, b.R);
-    for (const q of ["bob", "lean", "tilt", "nod", "up"]) o[q] = v(a[q], b[q]);
+    for (const q of ["bob", "lean", "tilt", "nod", "up", "duck", "touch", "stretch"])
+      o[q] = v(a[q], b[q]);
+    o.face = Object.assign({}, a.face, b.face);
+    // the arms go in front of the body early, or the hands disappear behind it on the way up
+    if (b.cry ? k > 0.12 : a.cry && k < 0.88) o.cry = o.late = 1;
     const s0 = [
         [-27, 0],
         [27, 0],
@@ -2863,7 +2894,7 @@
     const hipY = -122 * k + sit,
       shY = hipY - 112 * k - br,
       hx = (pose.lean || 0) * 150 + (A.stoop || 0),
-      hdY = shY - 103 * A.head - br * 0.5 - (p.build === "broad" ? 3 : 0);
+      hdY = shY - 103 * A.head - br * 0.5 - (p.build === "broad" ? 3 : 0) + (pose.duck || 0);
     // where the eyes point, worked out from the real position of the head on the picture
     let lx = 0.45 * dir,
       ly = 0;
@@ -3041,9 +3072,11 @@
         B.g.translate(hx * 0.5, 0);
         // arms
         const up = pose.up || 0,
+          headTurn = (pose.tilt || 0) + lxl * 0.035 + (pose.lean || 0) * 0.5,
           SL = [-sh * 0.86, shY + 24 * k - up],
           SR = [sh * 0.86, shY + 24 * k - up],
           ak = k * A.arm;
+        const openR = pose.open && !(pose.loose && pose.R[1] > 90); // a hanging hand stays closed
         const thumbs = [],
           grab = {};
         const arm = (S0, h, d, a, opt, eb) => {
@@ -3057,11 +3090,24 @@
             const w = lerp(ak, 1, 0.25),
               u = pose.raise,
               lean = lerp(2.9, pose.swing, u),
-              l = 72 * w;
+              l = lerp(72, 82, u) * w;
             elbow[0] = lerp(S0[0] + 16 * w, Math.max(S0[0] + 56 * w, 92 * A.head), u); // past the cheek
-            elbow[1] = S0[1] + lerp(54, 34, u) * w;
+            elbow[1] = S0[1] + lerp(54, -8, u) * w; // the hand ends up next to the eyes
             H1[0] = elbow[0] + s(lean) * l;
             H1[1] = elbow[1] - Math.cos(lean) * l;
+          }
+          const onFace = !G && pose.touch > 0 && pose.face?.[d < 0 ? "L" : "R"];
+          if (onFace) {
+            const [u, v] = turn(headTurn, onFace[0] * A.head, onFace[1] * A.head);
+            H1[0] = lerp(H1[0], hx * (pose.cry ? 1 : 0.5) + u, pose.touch);
+            H1[1] = lerp(H1[1], hdY + v, pose.touch);
+          }
+          // an arm is only so long. A bit longer when it crosses the body, because the shoulder comes along
+          const longest = (h[0] * d < 0 ? 150 : 116) * ak * (1 + (pose.stretch || 0));
+          if (!G && !waves && !(pose.touch > 0.5 && onFace)) {
+            const near = within(S0, H1, longest);
+            H1[0] = near[0];
+            H1[1] = near[1];
           }
           if (G) {
             H1[0] = lerp(H1[0], G.x, G.w);
@@ -3082,7 +3128,7 @@
             dx = H1[0] - S0[0],
             dy = H1[1] - S0[1],
             l = Math.hypot(dx, dy),
-            L = 112 * ak,
+            L = 112 * ak * (1 + (pose.stretch || 0)),
             bend = Math.sqrt(Math.max(0, L * L - l * l)) * 0.5 + 6;
           let nx = -dy / (l || 1),
             ny = dx / (l || 1);
@@ -3091,6 +3137,13 @@
           ) {
             nx = -nx;
             ny = -ny;
+          }
+          // loose: the elbow moves smoothly from beside the body to below the hand, and never jumps
+          if (pose.loose && !G) {
+            const side = nx * d + ny * 0.9,
+              swing = Math.sign(side) * cl(Math.abs(side) / 0.35);
+            nx *= swing * 0.6;
+            ny *= swing;
           }
           if (d > 0 && pose.elbowAt && !G) {
             elbow[0] = S0[0] + pose.elbowAt[0] * ak;
@@ -3106,7 +3159,20 @@
           if (grips) {
             palm(H1[0] - grips * 5, H1[1], grips, skin, hs);
             thumbs.push([H1[0] - grips * 5, H1[1], grips, hs]);
-          } else
+          } else {
+            // skin on skin: a darker edge behind the hand, or it disappears in the face
+            if (onFace)
+              B.alpha(pose.touch * 0.75, () =>
+                hand(
+                  H1[0] + Math.cos(ang) * 6,
+                  H1[1] + Math.sin(ang) * 6 + 2,
+                  ang + (a || 0),
+                  { b: skin.s, s: skin.s, r: skin.s },
+                  hs * 1.24,
+                  opt,
+                  d,
+                ),
+              );
             hand(
               H1[0] + Math.cos(ang) * 7,
               H1[1] + Math.sin(ang) * 7,
@@ -3116,6 +3182,7 @@
               opt,
               d,
             );
+          }
           // the sleeve: a straight upper arm, a round corner, a straight forearm
           const on = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)],
             cu = on(E, H1, 0.86),
@@ -3242,7 +3309,7 @@
                   p.doing,
                 ))),
           useR = !swing && frontArms && (grab.R || pose.front);
-        if (!swing && !useL && !(pose.late && p.doing === "cheer"))
+        if (!swing && !useL && !(pose.late && (pose.cry || p.doing === "cheer")))
           arm(
             SL,
             pose.L,
@@ -3252,7 +3319,7 @@
             pose.eR,
           );
         if (!swing && !useR && !pose.late)
-          arm(SR, pose.R, 1, pose.wR, { open: pose.open, point: pose.point }, pose.eR);
+          arm(SR, pose.R, 1, pose.wR, { open: openR, point: pose.point }, pose.eR);
         // neck
         form(
           limb([hx * 0.4, hdY + 78], [hx * 0.3, shY - 8], [0, shY + 16], 25 * k, 27 * k),
@@ -3301,11 +3368,12 @@
                 z,
               );
         B.g.restore();
-        // head on top of everything
+        // head on top of everything. Eyes close while the fists rub them
+        const faceNow = pose.cry && pose.touch > 0.35 ? Object.assign({ eyesShut: 1 }, p) : p;
         B.at(
           hx,
           hdY,
-          () => head(p, t, lxl, ly, sd, pose.talk || o.talk),
+          () => head(faceNow, t, lxl, ly, sd, pose.talk || o.talk),
           A.head,
           A.head,
           (pose.tilt || 0) + lxl * 0.035 + s(t * 1.3 + sd) * 0.012 + (pose.lean || 0) * 0.5,
@@ -3314,7 +3382,7 @@
           B.g.translate(hx * 0.5, 0);
           if (pose.cry) B.g.translate(-hx * 0.5, 0);
           if (p.doing === "cheer" && !hd) arm(SL, pose.L, -1, 0, { open: 1 });
-          if (!pose.cry) arm(SR, pose.R, 1, pose.wR, { open: pose.open, point: pose.point });
+          if (!pose.cry) arm(SR, pose.R, 1, pose.wR, { open: openR, point: pose.point });
         }
         if (pose.cry && !p.unknown)
           B.at(
@@ -3325,7 +3393,8 @@
             A.head,
             (pose.tilt || 0) + lxl * 0.035 + (pose.lean || 0) * 0.5,
           );
-        if (pose.cry) arm(SR, pose.R, 1, 0, {}); // the elbow stays on the outside
+        if (pose.cry && !useL) arm(SL, pose.L, -1, 0, {});
+        if (pose.cry && !useR) arm(SR, pose.R, 1, 0, {});
         if (p.doing === "think" && !hd) {
           B.g.translate(hx * 0.5, 0);
           arm(SR, pose.R, 1, 0, {}, 1);

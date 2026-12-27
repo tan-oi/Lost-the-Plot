@@ -226,27 +226,30 @@ B.alias.doing = { dance: 'cheer', danse: 'cheer', jump: 'cheer', celebrate: 'che
 Object.assign(B.alias.doing, { sleep: 'lie_down', sleeping: 'lie_down', lie: 'lie_down', lying: 'lie_down', lying_down: 'lie_down', lay: 'lie_down', rest: 'lie_down', dead: 'lie_down', faint: 'fall', trip: 'fall', slip: 'fall', tumble: 'fall', collapse: 'fall', falling: 'fall', fall_down: 'fall', crying: 'cry', weep: 'cry', weeping: 'cry', sob: 'cry', fighting: 'fight', punch: 'fight', box: 'fight', wrestle: 'fight', battle: 'fight', argue: 'fight', hugging: 'hug', embrace: 'hug', cuddle: 'hug', swimming: 'swim', dive: 'swim', climbing: 'climb', riding: 'ride', cycle: 'ride', cycling: 'ride', bike: 'ride', gallop: 'ride' });
 
 // ---- what they're doing. Hands are where the hands go, from the shoulders' midpoint. f = feet [x, lift].
-const s = Math.sin;
+// face: where a hand touches the face, from the middle of the head, so it fits every age. touch = how much it does, 0 to 1.
+// duck: how far the head sinks between the shoulders. stretch: how much longer the arms may get, like in a cartoon.
+const s = Math.sin, TURN = Math.PI * 4; // a new picture comes every 1/4 second, so a hand is on the other side each time
 const D = S.doing = {
   stand: t => ({ L: [-71, 116 + s(t * 2)], R: [71, 116 + s(t * 2)] }),
   // walk and run are drawn from the side, see stride() below
   walk: () => ({ L: [-60, 108], R: [60, 108], gait: 'walk' }),
   run: () => ({ L: [-60, 90], R: [60, 90], gait: 'run' }),
-  // the elbow stays put and only the forearm swings: three easy waves, a rest, then again
-  wave: t => { const c = t % 2.9, k = B.sm(pr(c, 0, .3)) * (1 - B.sm(pr(c, 1.7, 2.15))), a = .42 + .3 * k * s(c * 9.2), b = k * s(c * 9.2 - .7); return { L: [-71, 116], R: [104 + 57 * s(a), 22 - 57 * Math.cos(a)], wR: .16 * b, tilt: .025 * k, open: 1, late: 1 }; },
+  // the arm is up and the elbow stays put. Only the forearm swings
+  wave: t => { const q = t * TURN; return { L: [-71, 116], R: [150, -30], raise: 1, swing: .5 + .24 * Math.cos(q), wR: .2 * Math.cos(q - .5), tilt: .03, open: 1, late: 1 }; },
   point: t => ({ L: [-71, 116], R: [156 + 4 * s(t * 3), 2 + 3 * s(t * 3)], point: 1, late: 1 }),
-  think: t => ({ L: [18, 72], R: [44, 6 + 2 * s(t * 2)], eR: 1, front: 1, tilt: .07 }),
-  cheer: t => ({ L: [-138 + 6 * s(t * 9), -58], R: [138 - 6 * s(t * 9 + .7), -58], bob: Math.abs(s(t * 5)) * 26, open: 1, late: 1, f: [[-32, 0], [32, 0]] }),
+  think: t => ({ L: [44, 92], R: [30, -6 + 2 * s(t * 2)], face: { R: [30, 107 + 2 * s(t * 2)] }, touch: 1, elbowAt: [26, 72], eR: 1, front: 1, tilt: .07 }),
+  cheer: t => ({ L: [-134 + 9 * s(t * 9), -112 + 5 * s(t * 9 + 1)], R: [134 - 9 * s(t * 9 + .7), -112 + 5 * s(t * 9 + 1.7)], stretch: .42, up: 10, bob: Math.abs(s(t * 5)) * 26, open: 1, late: 1, f: [[-32, 0], [32, 0]] }),
   hold: t => ({ L: [2, 66 + 2 * s(t * 2)], R: [70, 62 + 2 * s(t * 2)], front: 1, grip: [38, 50 + 2 * s(t * 2)] }),
   give: t => ({ L: [-70, 100], R: [136 + 5 * s(t * 2.4), 26], grip: [112 + 5 * s(t * 2.4), 22], one: 1, lean: .05 }),
   take: t => ({ L: [96, 52], R: [132, 34 + 3 * s(t * 2.6)], open: 1, lean: .07, front: 1, grip: [132, 14] }),
   shrug: t => { const u = .5 + .5 * s(t * 2.2); return { L: [-112, 48 - 12 * u], R: [112, 48 - 12 * u], open: 1, up: 9 * u, tilt: .06 }; },
   look_up: t => ({ L: [-71, 116], R: [71, 116], nod: -.6 }),
-  talk: t => ({ L: [-66 + 8 * s(t * 3.1), 62 + 12 * s(t * 2.7)], R: [92 + 10 * s(t * 3.7), 34 + 16 * s(t * 2.9 + 1)], open: 1, talk: 1 }),
+  talk: t => ({ L: [-104 + 6 * s(t * 3.1), 66 + 9 * s(t * 2.7)], R: [112 + 8 * s(t * 3.7), 40 + 14 * s(t * 2.9 + 1)], open: 1, talk: 1, eR: 1 }),
   read: t => ({ L: [-22, 56], R: [82, 56], front: 1, grip: [30, 58], nod: .45, read: 1 }),
   shiver: t => { const j = s(t * 41) * 2.6, q = s(t * 37 + 1) * 2.2; return { L: [46 + j, 52 + q], R: [-34 + j, 74 - q], front: 1, lean: .014 * s(t * 43), up: 7 + q, bob: q * .6 }; },
   sit: t => ({ L: [22, 92 + s(t * 2)], R: [92, 88 + s(t * 2)], sit: 1, front: 1 }),
-  cry: t => { const j = s(t * 13) * (.5 + .5 * s(t * 1.9)), w = s(t * 5.5); return { L: [-52, 108 + j * 2], R: [44 + 7 * w, -46 + 5 * Math.abs(w)], late: 1, eR: 1, cry: 1, nod: .35, up: 5 + 3 * j, bob: j * 2, tilt: .05 + .02 * j, lean: .03 }; },
+  // both fists rub the eyes, then come down for a moment and we see the wet face. t goes from 0 to 1.5 and back
+  cry: t => { const q = t * TURN, down = B.sm(pr(t, .8, 1.2)), sob = .5 + .5 * Math.cos(q); return { L: [-30, 58 - 3 * sob], R: [34, 54 - 3 * sob], face: { L: [-42 + 6 * Math.cos(q), 32 + 5 * Math.cos(q + .6)], R: [46 - 6 * Math.cos(q + .5), 32 + 5 * Math.cos(q + 1.1)] }, touch: 1 - down, duck: 13 + 5 * sob, late: 1, cry: 1, nod: .35, up: 12 + 9 * sob, bob: -3 * sob, tilt: .03 * Math.cos(t * 2), lean: .02 }; },
   // fight and hug take two. On their own they shadow-box, or hold themselves. See B.pairUp
   fight: t => { const a = B.sm(pr(t % 1.5, .1, .24)) - B.sm(pr(t % 1.5, .3, .55)), b = B.sm(pr(t % 1.5, .78, .94)) - B.sm(pr(t % 1.5, 1.02, 1.3)); return { L: [32 + 96 * a, 20 - 26 * a], R: [66 + 72 * b, 10 - 12 * b], front: 1, f: [[-46, 0], [44, 0]], lean: .06 + .05 * (a + b), bob: Math.abs(s(t * 6.3)) * 7 }; },
   hug: t => ({ L: [50, 58 + s(t * 2) * 2], R: [-38, 74 + s(t * 2) * 2], front: 1, tilt: .06 * s(t * 1.4) }),
@@ -387,8 +390,19 @@ const joint = (a, b, l1, l2, side) => { const dx = b[0] - a[0], dy = b[1] - a[1]
 const through = (a, m, b, k = .82) => [lerp((a[0] + b[0]) / 2, 2 * m[0] - (a[0] + b[0]) / 2, k), lerp((a[1] + b[1]) / 2, 2 * m[1] - (a[1] + b[1]) / 2, k)];
 Object.assign(B, { joint, through }); // the animals' legs bend the same way
 
+// a sleeve: a straight upper arm, a round elbow, a straight forearm. It is ONE outline, because the ink shows every overlap as a hole
+const sleeve = (a, m, b, wa, wm, wb) => {
+  const dir = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
+  const u = dir(a, m), v = dir(m, b), out = u[0] * v[1] - u[1] * v[0] > 0 ? 1 : -1; // the side where the elbow sticks out
+  const side = (d, k) => Math.atan2(-d[0] * out * k, d[1] * out * k), pts = [], put = (p, r, t) => pts.push([p[0] + r * Math.cos(t), p[1] + r * Math.sin(t)]);
+  const round = (p, r, from, to) => { let d = (to - from) % B.TAU; if (d * out < 0) d += B.TAU * out; for (let i = 0; i <= 10; i++) put(p, r, from + d * i / 10); };
+  round(a, wa, side(u, -1), side(u, 1)); round(m, wm, side(u, 1), side(v, 1)); round(b, wb, side(v, 1), side(v, -1));
+  const inner = [-(u[1] + v[1]) * out, (u[0] + v[0]) * out], fold = Math.max(.02, 1 + u[0] * v[0] + u[1] * v[1]), far = Math.min(wm * Math.hypot(...inner) / fold, Math.hypot(m[0] - a[0], m[1] - a[1]) * .8, Math.hypot(b[0] - m[0], b[1] - m[1]) * .8), q = Math.hypot(...inner) || 1;
+  pts.push([m[0] + inner[0] / q * far, m[1] + inner[1] / q * far]); return B.poly(pts);
+};
+
 // halfway between two poses, so arms swing instead of jumping
-const blend = (a, b, k) => { const o = Object.assign({}, k < .5 ? a : b), v = (x, y) => (x || 0) + ((y || 0) - (x || 0)) * k, w = (x, y) => [v(x[0], y[0]), v(x[1], y[1])]; o.L = w(a.L, b.L); o.R = w(a.R, b.R); for (const q of ['bob', 'lean', 'tilt', 'nod', 'up']) o[q] = v(a[q], b[q]); const s0 = [[-27, 0], [27, 0]], fa = a.f || s0, fb = b.f || s0; if (a.f || b.f) o.f = [w(fa[0], fb[0]), w(fa[1], fb[1])]; if (a.grip && b.grip) o.grip = w(a.grip, b.grip); return o; };
+const blend = (a, b, k) => { const o = Object.assign({}, k < .5 ? a : b), v = (x, y) => (x || 0) + ((y || 0) - (x || 0)) * k, w = (x, y) => [v(x[0], y[0]), v(x[1], y[1])]; o.L = w(a.L, b.L); o.R = w(a.R, b.R); for (const q of ['bob', 'lean', 'tilt', 'nod', 'up', 'duck', 'touch', 'stretch']) o[q] = v(a[q], b[q]); o.face = Object.assign({}, a.face, b.face); const s0 = [[-27, 0], [27, 0]], fa = a.f || s0, fb = b.f || s0; if (a.f || b.f) o.f = [w(fa[0], fb[0]), w(fa[1], fb[1])]; if (a.grip && b.grip) o.grip = w(a.grip, b.grip); return o; };
 // a little timetable of poses: [[0,'stand'],[1.2,'take']] at time t gives the pose now, the one before, and how far between
 B.poseAt = (list, t, d = .28) => { let i = 0; while (i < list.length - 1 && t >= list[i + 1][0]) i++; return { doing: list[i][1], from: i ? list[i - 1][1] : null, k: i ? cl((t - list[i][0]) / d) : 1 }; };
 // ================= clothes. Same light, same three tones, drawn over the same body =================
@@ -517,7 +531,7 @@ B.drawPerson = (p, x, y, z, t, o = {}) => {
   if (o.pose) Object.assign(pose, o.pose);
   const skin = skinTones(S.skin[p.skin]), top = B.tones(S.colour[p.top]), bot = B.tones(S.colour[p.bottom]), shoe = B.tones('#4B352E');
   const br = s(t * 2.1 + sd) * 2, sit = pose.sit ? 30 * k : 0, bob = G ? G.bob * (p.doing === 'run' ? Math.abs(s((gu + .07) * B.TAU)) : .5 - .5 * Math.cos((gu * 2 - .22) * B.TAU)) * A.body : pose.bob || 0; if (G) { pose.lean = G.lean; pose.tilt = 0; }
-  const hipY = -122 * k + sit, shY = hipY - 112 * k - br, hx = (pose.lean || 0) * 150 + (A.stoop || 0), hdY = shY - 103 * A.head - br * .5 - (p.build === 'broad' ? 3 : 0);
+  const hipY = -122 * k + sit, shY = hipY - 112 * k - br, hx = (pose.lean || 0) * 150 + (A.stoop || 0), hdY = shY - 103 * A.head - br * .5 - (p.build === 'broad' ? 3 : 0) + (pose.duck || 0);
   // where the eyes point, worked out from the real position of the head on the picture
   let lx = .45 * dir, ly = 0;
   const HX = x + dir * hx * z, HY = y + (hdY - bob) * z;
@@ -549,18 +563,26 @@ B.drawPerson = (p, x, y, z, t, o = {}) => {
     else if (!side) [0, 1].forEach(i => { const f = ft[i], d = i ? 1 : -1, fx = f[0] * k * (Bd.hip / 52), fy = -f[1] * k + (bob && !pose.f ? 0 : 0); shoeAt(fx + 4, fy, k, shoe); hang([d * hip * .46, hipY - 6], [(d * hip * .5 + fx) / 2, (hipY + fy) / 2], [fx, fy - 21 * k]); form(limb([d * hip * .46, hipY - 6], [(d * hip * .5 + fx) / 2 + (f[1] ? 14 : 0), (hipY + fy) / 2], [fx, fy - 21 * k], 27 * k * li, 16.5 * k * li), bot, { s: 9, r: 3 }); form(B.rrect(fx - 18.5 * k * li, fy - 25 * k, 37 * k * li, 13 * k, 5 * k), { b: mix(bot.b, '#FFFFFF', .14), s: bot.s, r: bot.r }, { s: 6, r: 3 }); });
     B.g.save(); B.g.translate(hx * .5, 0);
     // arms
-    const up = pose.up || 0, SL = [-sh * .86, shY + 24 * k - up], SR = [sh * .86, shY + 24 * k - up], ak = k * A.arm;
+    const up = pose.up || 0, headTurn = (pose.tilt || 0) + lxl * .035 + (pose.lean || 0) * .5, SL = [-sh * .86, shY + 24 * k - up], SR = [sh * .86, shY + 24 * k - up], ak = k * A.arm;
     const thumbs = [], grab = {};
     const arm = (S0, h, d, a, opt, eb) => {
-      const H1 = [h[0] * ak * (Bd.sh / 56) ** .5, shY + 6 + h[1] * ak - up], G = grab[d < 0 ? 'L' : 'R']; let grips = 0;
+      const H1 = [h[0] * ak * (Bd.sh / 56) ** .5, shY + 6 + h[1] * ak - up], G = grab[d < 0 ? 'L' : 'R'], waves = d > 0 && pose.swing !== undefined, placed = waves || (d > 0 && pose.elbowAt && !G), elbow = [0, 0]; let grips = 0;
+      if (waves) { const w = lerp(ak, 1, .25), l = lerp(72, 82, pose.raise) * w, lean = lerp(2.9, pose.swing, pose.raise); elbow[0] = lerp(S0[0] + 16 * w, Math.max(S0[0] + 56 * w, 92 * A.head), pose.raise); elbow[1] = S0[1] + lerp(54, -8, pose.raise) * w; H1[0] = elbow[0] + s(lean) * l; H1[1] = elbow[1] - Math.cos(lean) * l; }
+      const onFace = !G && pose.touch > 0 && pose.face && pose.face[d < 0 ? 'L' : 'R'], stretch = 1 + (pose.stretch || 0);
+      if (onFace) { const [u, v] = turn(headTurn, onFace[0] * A.head, onFace[1] * A.head); H1[0] = lerp(H1[0], hx * (pose.cry ? 1 : .5) + u, pose.touch); H1[1] = lerp(H1[1], hdY + v, pose.touch); }
+      // an arm is only so long. A bit longer when it crosses the body, because the shoulder comes along
+      if (!G && !waves && !(pose.touch > .5 && onFace)) { const near = within(S0, H1, (h[0] * d < 0 ? 150 : 116) * ak * stretch); H1[0] = near[0]; H1[1] = near[1]; }
       if (G) { H1[0] = lerp(H1[0], G.x, G.w); H1[1] = lerp(H1[1], G.y, G.w); const ex = H1[0] - S0[0], ey = H1[1] - S0[1], q = Math.hypot(ex, ey), M = 150 * ak; if (q > M) { H1[0] = S0[0] + ex / q * M; H1[1] = S0[1] + ey / q * M; } grips = G.hold && G.w > .97 && q < M + 14 ? G.inw : 0; if (G.w > .3 && !grips && !G.hold) opt = G.fist ? {} : { open: 1 }; }
-      const mx = (S0[0] + H1[0]) / 2, my = (S0[1] + H1[1]) / 2, dx = H1[0] - S0[0], dy = H1[1] - S0[1], l = Math.hypot(dx, dy), L = 112 * ak, bend = Math.sqrt(Math.max(0, L * L - l * l)) * .5 + 6;
+      const mx = (S0[0] + H1[0]) / 2, my = (S0[1] + H1[1]) / 2, dx = H1[0] - S0[0], dy = H1[1] - S0[1], l = Math.hypot(dx, dy), L = 112 * ak * stretch, bend = Math.sqrt(Math.max(0, L * L - l * l)) * .5 + 6;
       let nx = -dy / (l || 1), ny = dx / (l || 1); if (eb ? ny < 0 : (nx * d < 0 && Math.abs(nx) > .25) || (Math.abs(nx) <= .25 && ny < 0)) { nx = -nx; ny = -ny; }
-      const C = [mx + nx * bend * 1.25, my + ny * bend * 1.25], ang = Math.atan2(H1[1] - C[1], H1[0] - C[0]);
-      const hs = 1.02 * ak * (li * .5 + .5);
-      if (grips) { palm(H1[0] - grips * 5, H1[1], grips, skin, hs); thumbs.push([H1[0] - grips * 5, H1[1], grips, hs]); } else hand(H1[0] + Math.cos(ang) * 7, H1[1] + Math.sin(ang) * 7, ang + (a || 0), skin, hs, opt, d);
-      const cu = B.bez(S0, C, H1, .93);
-      form(limb(S0, C, cu, 22 * k * li, 14.5 * k * li), top, { s: 7, r: 4 });
+      if (!waves && placed) { elbow[0] = S0[0] + pose.elbowAt[0] * ak; elbow[1] = S0[1] + pose.elbowAt[1] * ak; }
+      // the elbow: a pose can say where it is, or it follows from how long the arm is
+      const E = placed ? elbow : [mx + nx * bend * .92, my + ny * bend * .92], ang = Math.atan2(H1[1] - E[1], H1[0] - E[0]);
+      const hs = 1.02 * lerp(ak, 1, .3) * (li * .5 + .5), held = (T, k2, dy2) => hand(H1[0] + Math.cos(ang) * 7, H1[1] + Math.sin(ang) * 7 + dy2, ang + (a || 0), T, hs * k2, opt, d);
+      if (grips) { palm(H1[0] - grips * 5, H1[1], grips, skin, hs); thumbs.push([H1[0] - grips * 5, H1[1], grips, hs]); }
+      else { if (onFace) B.alpha(pose.touch * .75, () => held({ b: skin.s, s: skin.s, r: skin.s }, 1.24, 2)); held(skin, 1, 0); } // skin on skin: a darker edge, or the hand disappears in the face
+      const cu = [lerp(E[0], H1[0], .86), lerp(E[1], H1[1], .86)], w = n => n * k * li;
+      form(sleeve(S0, E, cu, w(22), w(18), w(14.5)), top, { s: 7, r: 4 });
       at(cu[0], cu[1], () => form(B.rrect(-4 * k, -16.5 * k * li, 13 * k, 33 * k * li, 6 * k), cuff(p, top), { s: 5, r: 2 }), 1, 1, ang);
       return H1;
     };
@@ -573,7 +595,7 @@ B.drawPerson = (p, x, y, z, t, o = {}) => {
       const cu = B.bez(S0, C, h, .93); form(limb(S0, C, cu, 21 * k * li, 14 * k * li), T, { s: 7, r: 4 }); at(cu[0], cu[1], () => form(B.rrect(-4 * k, -16 * k * li, 13 * k, 32 * k * li, 6 * k), cuff(p, T), { s: 5, r: 2 }), 1, 1, ang); };
     if (swing) sway(0);
     const useL = !swing && frontArms && (grab.L || (pose.front && ['think', 'take', 'hold', 'read', 'sit', 'shiver', 'fight', 'hug'].includes(p.doing))), useR = !swing && frontArms && (grab.R || pose.front);
-    if (!swing && !useL && !(pose.late && p.doing === 'cheer')) arm(SL, pose.L, -1, 0, { open: pose.open && pose.L[1] < 90 && p.doing !== 'wave' }, pose.eR);
+    if (!swing && !useL && !(pose.late && (pose.cry || p.doing === 'cheer'))) arm(SL, pose.L, -1, 0, { open: pose.open && pose.L[1] < 90 && p.doing !== 'wave' }, pose.eR && pose.L[1] < 90);
     if (!swing && !useR && !pose.late) arm(SR, pose.R, 1, pose.wR, { open: pose.open, point: pose.point }, pose.eR);
     // neck
     form(limb([hx * .4, hdY + 78], [hx * .3, shY - 8], [0, shY + 16], 25 * k, 27 * k), { b: skin.s, s: mix(skin.s, '#5A1A5A', .2), r: skin.s }, { s: 8, r: 0 });
@@ -586,9 +608,10 @@ B.drawPerson = (p, x, y, z, t, o = {}) => {
     B.lastThumbs = item ? null : () => B.at(x, y, () => { B.g.translate(back0, -bob); over(); }, z * dir, z);
     B.g.restore();
     // head on top of everything
-    B.at(hx, hdY, () => head(p, t, lxl, ly, sd, pose.talk || o.talk), A.head, A.head, (pose.tilt || 0) + lxl * .035 + s(t * 1.3 + sd) * .012 + (pose.lean || 0) * .5);
-    if (pose.late) { B.g.translate(hx * .5, 0); if (pose.cry) B.g.translate(-hx * .5, 0); if (p.doing === 'cheer') arm(SL, pose.L, -1, 0, { open: 1 }); if (!pose.cry) arm(SR, pose.R, 1, pose.wR, { open: pose.open, point: pose.point }); }
-    if ((pose.cry || p.tears) && !p.unknown) B.at(hx, hdY, () => tears(p, t, lxl, ly), A.head, A.head, (pose.tilt || 0) + lxl * .035 + (pose.lean || 0) * .5); if (pose.cry) arm(SR, pose.R, 1, 0, {}, 1);
+    const shut = p.face + '_shut', faceNow = pose.cry && pose.touch > .35 && S.face[shut] ? Object.assign({}, p, { face: shut }) : p; // the eyes close while the fists rub them
+    B.at(hx, hdY, () => head(faceNow, t, lxl, ly, sd, pose.talk || o.talk), A.head, A.head, (pose.tilt || 0) + lxl * .035 + s(t * 1.3 + sd) * .012 + (pose.lean || 0) * .5);
+    if (pose.late) { B.g.translate(hx * .5, 0); if (pose.cry) B.g.translate(-hx * .5, 0); if (p.doing === 'cheer') arm(SL, pose.L, -1, 0, { open: 1 }); if (!pose.cry) arm(SR, pose.R, 1, pose.wR, { open: pose.open, point: pose.point }, pose.eR); }
+    if ((pose.cry || p.tears) && !p.unknown) B.at(hx, hdY, () => tears(p, t, lxl, ly), A.head, A.head, (pose.tilt || 0) + lxl * .035 + (pose.lean || 0) * .5); if (pose.cry) { arm(SL, pose.L, -1, 0, {}); arm(SR, pose.R, 1, 0, {}); }
     if (p.doing === 'think' && !hd) { B.g.translate(hx * .5, 0); arm(SR, pose.R, 1, 0, {}, 1); }
   }, z * dir, z);
   return { head: [HX, HY], hand: [x + dir * (pose.grip || pose.R)[0] * k * z, y + (shY + 6 + (pose.grip || pose.R)[1] * k - bob) * z] };
@@ -640,7 +663,9 @@ B.dims = p => { const z = size(p), sn = z.sit - 60, th = z.hip - 44 - sn, T = z.
 B.tall = p => { const z = size(p); return z.head + 122 * z.A.head * U; };
 const UP = { hat: 60, crown: 70, cap: 24, turban: 52, soldier_hat: 100, helmet: 30, hood: 24, space_helmet: 30 }, HUP = { bun: 62, curly: 20 };
 // ---- poses. Some are the colour kit's own. The rest come from this kit's joints: a shoulder, an elbow and an angle each
-const OWN = { stand: 'stand', walk: 'walk', run: 'run', march: 'walk', carry: 'walk', point: 'point', talk: 'talk', give: 'give', hold: 'hold', look_up: 'look_up', cheer: 'cheer', sit: 'sit', hide_face: 'cry', crouch: 'sit', kneel: 'sit' }, SITS = { sit: 1, work: 1, write: 1, row: 1, crouch: 1, kneel: 1, brush_to_lips: 1, ride: 1 };
+const OWN = { stand: 'stand', walk: 'walk', run: 'run', march: 'walk', carry: 'walk', point: 'point', talk: 'talk', give: 'give', hold: 'hold', look_up: 'look_up', cheer: 'cheer', hands_up: 'cheer', wave: 'wave', raise_hand: 'wave', sit: 'sit', hide_face: 'cry', crouch: 'sit', kneel: 'sit' }, SITS = { sit: 1, work: 1, write: 1, row: 1, crouch: 1, kneel: 1, brush_to_lips: 1, ride: 1 };
+// hands that touch the face: where, from the middle of the head, and where that hand is when it's down
+const TOUCH = { hold_cheek: { R: [70, 92], open: 1 }, drink: { R: [34, 92], rest: [92, 52] }, eat: { R: [34, 88], rest: [92, 52] }, brush_to_lips: { R: [30, 84], rest: [92, 52] } };
 const L1 = 57, handAt = (d, sh, a, f) => [d * sh * .86 + sin(a) * L1 + sin(f) * L1, 18 + cos(a) * L1 + cos(f) * L1];
 const tri = (t, len) => { const u = (t / len) % 2; return (u < 1 ? u : 2 - u) * len; }, r2 = (v, k = 20) => Math.round(v * k) / k;
 const SHADE = { rim: '#F6E6C8', shade: '#2A1712', k: .46 };
@@ -650,12 +675,16 @@ const onto = (g, fn) => { const G = K.g; K.g = g; K.quality = 1; K.setLight(SHAD
 
 B.figure = (p, x, y, s, o = {}) => {
   const q0 = conv(p), Z = size(p), f = o.flip ? -1 : 1, z = s * (o.zoom || 1), doing = P.doing[o.doing] ? o.doing : 'stand', J = Object.assign({}, P.doing[doing], o.pose), t0 = B.step(o.t || 0) + (o.phase || 0), walk = !!J.walk || (o.side && doing === 'walk'), sits = !!SITS[doing], lie = !!J.lie, fall = !!J.fall, k = Z.k, sh = Z.b.sh * k, ak = k * Z.A.arm;
+  const crying = doing === 'stand' && (o.face || p.face) === 'crying' && !p.unknown && !o.pose && !o.reach && !o.noArms && !o.side && !p.holds; // somebody who cries wipes their eyes
   let kd = OWN[doing] || (sits ? 'sit' : 'stand'); const joints = !walk && (!OWN[doing] || (o.pose && (o.pose.ub !== undefined || o.pose.ua !== undefined))), face0 = p.unknown ? 'calm' : o.face || p.face || 'calm', face = (S.face[face0] ? face0 : 'calm') + (o.blink > .5 && !/asleep|dead|pain/.test(face0) ? '_shut' : '');
   // time goes round in short loops, so a body is painted once and used again
   let t, n; if (walk) { const T = K.gaitT(q0, kd), N = Math.max(6, Math.round(T * 12)); n = ((Math.floor(t0 * 12) % N) + N) % N; t = n / N * T; } else { t = r2(tri(Math.abs(t0), 1.5), 8); n = t; }
   const pose = {}; let lean = J.lean || 0, tilt = (o.tilt || 0) + ((J.bow || 0) - (J.up || 0)) * .5 + (o.nod || 0) * .4, nod = ((J.bow || 0) - (J.up || 0)) * 2.4;
   if (joints) { let { ua = -.19, fa = .1, ub = .19, fb = -.05 } = J; if (J.sway) { ub += sin(t0 * 2.2) * .1; fb += sin(t0 * 2.2 + .6) * .1; } if (doing === 'work' || doing === 'write') fb += sin(t0 * 7) * .06; if (J.row) { const a = sin(t0 * 2.6); ua = ub = .95 + a * .35; fa = fb = 1.35 + a * .3; lean = -.1 + a * .16; } if (doing === 'pray') { ua = .1; fa = 2.2; ub = -.1; fb = -2.2; }
     [ua, fa, ub, fb] = [ua, fa, ub, fb].map(v => r2(v, 14)); pose.L = handAt(-1, Z.b.sh, ua, fa); pose.R = handAt(1, Z.b.sh, ub, fb); if (!['hold_cheek', 'brush_to_lips', 'drink', 'eat', 'pray', 'hand_on_heart'].includes(doing)) for (const [h, d] of [[pose.L, -1], [pose.R, 1]]) if (h[1] < 22 && h[0] * d < 122) h[0] = d * 122; pose.open = 1; pose.front = 0; pose.late = pose.R[1] < 26 ? 1 : 0; if (pose.L[1] < 26 && pose.R[1] < 26) { kd = sits ? kd : 'cheer'; pose.late = 1; } if (pose.L[0] > -20 && !pose.late) pose.front = 1; if (!sits && kd !== 'cheer') kd = pose.front ? 'hold' : pose.late ? 'point' : 'stand'; pose.point = 0; pose.bob = 0; pose.f = null; }
+  const touch = TOUCH[doing]; if (touch) { pose.face = { R: touch.R }; pose.touch = r2(J.touch ?? 1, 8); pose.R = touch.rest || pose.R; pose.open = touch.open || 0; pose.eR = 1; pose.late = 1; if (!sits) kd = 'point'; }
+  if (joints) pose.stretch = 0; if (doing === 'hand_on_heart') { Object.assign(pose, { R: [-14, 44], front: 1, late: 0, eR: 1, L: [-71, 116] }); kd = 'point'; } if (doing === 'hands_up') Object.assign(pose, { bob: 0, f: null }); if (doing === 'raise_hand') Object.assign(pose, { swing: .2, wR: 0 });
+  if (crying) kd = 'cry';
   if (J.hop) pose.bob = Math.abs(sin(t * 4.2)) * 20 * (o.hop ?? 1);
   if (o.pose && o.pose.ta !== undefined && !sits && !walk) { const { ta = 0, sa = ta, tb = 0, sb = tb } = J, ft = (d, a, c) => [d * 24 + (sin(a) * 52 + sin(c) * 48) * .8, Math.max(0, 100 - (cos(a) * 52 + cos(c) * 48))]; pose.f = [ft(-1, r2(ta, 12), r2(sa, 12)), ft(1, r2(tb, 12), r2(sb, 12))]; const m = Math.min(pose.f[0][1], pose.f[1][1]); pose.f.forEach(v => v[1] -= m); }
   if (lean) pose.lean = r2(cl(lean, -.3, .34), 30); pose.tilt = r2(tilt, 30); pose.nod = r2(nod, 6); if (o.noArms) { pose.L = [-Z.b.sh * .7, 96]; pose.R = [Z.b.sh * .7, 96]; }
@@ -670,6 +699,7 @@ B.figure = (p, x, y, s, o = {}) => {
   // where everything ended up, for whoever has to put something in a hand
   const N = S.doing[kd](t), R = reach && reach.right ? [reach.right.x / U, reach.right.y / U + (234 * k)] : pose.R || (N.grip && kd === 'hold' ? [N.grip[0] + 34, N.grip[1]] : N.R), Lh = reach && reach.left ? [reach.left.x / U, reach.left.y / U + 234 * k] : pose.L || N.L, base = (sits ? Z.sit : Z.hip) / U + 112 * k, ln = (pose.lean || 0) * 75, H = (h, abs) => [x + (h[0] * (abs ? 1 : ak) + (abs ? 0 : ln)) * U * s * f, y + (-base + 6 + h[1] * (abs ? 1 : ak)) * U * s];
   const out = { hand: H(R, reach && reach.right), hand2: H(Lh, reach && reach.left), head: [x + ln * 2 * U * s * f, y - (sits ? Z.head - Z.hip + Z.sit : Z.head) * s] }; out.top = out.head[1] - 122 * Z.A.head * U * s; out.mouth = [out.head[0], out.head[1] + 60 * s];
+  if (touch) out.hand = [lerp(out.hand[0], out.head[0] + touch.R[0] * Z.A.head * U * s * f, pose.touch), lerp(out.hand[1], out.head[1] + touch.R[1] * Z.A.head * U * s, pose.touch)];
   if (lie) out.head = [x - Z.head * s * f, y]; if (doing === 'toast' && B.goblet) B.at(out.hand[0], out.hand[1], () => B.goblet(0, 0, z), s * f, s);
   if (B.seen && !lie && !fall) { const m = B.g.getTransform(), dev = v => (m.b * x + m.d * v + m.f) / B.quality; B.seen.push([dev(out.top - (UP[p.hat] || HUP[q0.hair] || 0) * U * s * .9), dev(y), p.who]); } return out;
 };
@@ -677,12 +707,14 @@ B.figure = (p, x, y, s, o = {}) => {
 const BU = 1.5, bustPiece = (p, o, z, only) => { const q0 = conv(p), Z = size(p), a = o.arms || {}, face0 = p.unknown ? 'calm' : o.face || 'calm', face = (S.face[face0] ? face0 : 'calm') + (o.blink > .5 && !/asleep|dead|pain/.test(face0) ? '_shut' : ''), t = r2(tri(Math.abs(B.step(o.t || 0)), 1.5), 6), hd = Z.head / U, tear = face0 === 'crying';
   const lk0 = o.look || [0, 0], lk = [r2(cl(lk0[0] * .8 + (o.side ? .9 : (o.turn || 0) * .55), -1, 1), 6), r2(cl(lk0[1] + (o.down || 0) * .5, -1, 1), 6)], pose = { tilt: 0 }, ak = Z.k * Z.A.arm, sh = 234 * Z.k; let kd = 'stand';
   const T = w => [w[0] / BU / ak, (w[1] / BU - (hd - sh) - 6) / ak]; if (a.A) pose.L = T(a.A); if (a.B) pose.R = T(a.B); if (a.ub !== undefined && !a.B) { pose.R = handAt(1, Z.b.sh, a.ub, a.fb ?? a.ub); } if (a.ua !== undefined && !a.A) pose.L = handAt(-1, Z.b.sh, a.ua, a.fa ?? a.ua); if (a.open) pose.open = 1; if (a.front) { kd = 'hold'; } if (pose.R && pose.R[1] < 24) { pose.late = 1; kd = 'point'; pose.point = 0; pose.open = 1; if (!pose.L) pose.L = [-71, 116]; }
+  if (tear && kd === 'stand' && !pose.L && !pose.R && !o.side && !only) { kd = 'cry'; delete pose.tilt; }
   for (const e of ['L', 'R']) if (pose[e]) pose[e] = pose[e].map(v => Math.round(v / 3) * 3);
   return B.piece(['kb', p.id, kd, face, t, JSON.stringify([lk, pose]), only || '', tear ? 't' : ''].join('|'), -460, -400, 920, only ? 640 : 1300, (g, S1) => { g.save(); if (only) { g.beginPath(); g.rect(-460, -400, 920, 400 + 96 * BU); g.clip(); } onto(g, () => K.drawPerson(Object.assign({}, q0, { doing: kd, face, tears: tear }), 0, hd * BU, BU, t, { look: [lk[0] * 420, lk[1] * 360], dir: 1, noShadow: 1, pose, seed: p.vary || 0 })); g.restore(); finish(g, S1); }, { z, tex: 'rough', texAmt: .9, edge: 2.8 }); };
 B.bust = (p, x, y, s, o = {}) => { if (UP[p.hat]) { y += 34 * s; s *= .86; } const f = o.flip ? -1 : 1, z = s * (o.zoom || 1), br = o.breathe || 0, own = o.side ? 0 : (p.v2 % 2 ? 1 : -1) * .02, pc = bustPiece(p, o, z); B.put(pc, x, y + br * s, { sx: s * f, sy: s, r: ((o.tilt || 0) * .7 + own) * f, lift: o.lift === 0 ? 0 : (o.lift ?? 26) }); if (o.arms && o.arms.tool) B.at(x, y, () => o.arms.tool([0, 0]), s * f, s); };
 B.drawHead = (p, x, y, s, o = {}) => { const f = o.flip ? -1 : 1; B.put(bustPiece(p, o, s * (o.zoom || 1), 1), x, y, { sx: s * f, sy: s, r: (o.tilt || 0) * f, lift: o.lift ?? 10 }); };
 // ---- two people really holding on to each other. The colour kit already knows how
 const pair = (kind, a, b, x, y, s, t, T) => { const n = Math.floor((t % T) * 12), A = Object.assign({}, conv(a), { face: S.face[a.face] ? a.face : 'calm', doing: kind }), Z = Object.assign({}, conv(b), { face: S.face[b.face] ? b.face : 'calm', doing: kind }), pc = B.piece(['kp', kind, a.id, b.id, a.face, b.face, n].join('|'), -1250, -1850, 2500, 1960, (g, S1) => { onto(g, () => K.drawPair(kind, A, Z, 0, 0, U, n / 12, { seed: 1 })); finish(g, S1); }, { z: s, tex: 'rough', texAmt: .9, edge: 2.6 }); B.put(pc, x, y, { s, lift: 14 }); };
+B.gaitTime = (p, doing) => K.gaitT(conv(p), OWN[doing]);
 B.folkPairs = { hug: (a, b, x, y, s, t) => pair('hug', a, b, x, y, s, 1 + tri(t, 2), 1e9), fight: (a, b, x, y, s, t) => pair('fight', a, b, x, y, s, t, 5.2) }; B.HITS = [.6, 1.12, 2.1, 2.62];
 B.COLOR_KIT = K;
 })(typeof window !== 'undefined' ? window : globalThis);
