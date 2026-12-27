@@ -1,0 +1,44 @@
+{
+  "title": "The Old Man and the Sea",
+  "mood": "suspense",
+  "cast": {
+    "old man": {
+      "body": "man",
+      "age": "old",
+      "hair": "short",
+      "hairColour": "grey",
+      "extra": "beard",
+      "wears": ["shirt", "hat"],
+      "top": "blue",
+      "build": "thin",
+      "skin": "tan"
+    }
+  },
+  "scenes": [
+    {
+      "show": "map",
+      "to": ["Cuba"],
+      "says": "somewhere near *cuba*"
+    },
+    {
+      "show": "thing",
+      "thing": "fish",
+      "ring": true,
+      "label": "so big",
+      "says": "and then this *huge fish* bites"
+    },
+    {
+      "show": "act",
+      "people": [
+        {
+          "who": "old man",
+          "doing": "sit",
+          "face": "pain"
+        }
+      ],
+      "thing": "boat",
+      "things": ["fish"],
+      "says": "and it *pulls his boat* for days"
+    }
+  ]
+}

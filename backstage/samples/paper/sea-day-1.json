@@ -1,0 +1,48 @@
+{
+  "title": "The Old Man and the Sea",
+  "mood": "suspense",
+  "cast": {
+    "old man": {
+      "body": "man",
+      "age": "old",
+      "hair": "short",
+      "hairColour": "grey",
+      "extra": "beard",
+      "wears": ["shirt", "hat"],
+      "top": "blue",
+      "build": "thin",
+      "skin": "tan"
+    }
+  },
+  "scenes": [
+    {
+      "show": "meet",
+      "who": "old man",
+      "face": "tired",
+      "doing": "stand",
+      "things": ["fishing pole"],
+      "says": "there's this *old fisherman*"
+    },
+    {
+      "show": "time",
+      "who": "old man",
+      "face": "sad",
+      "place": "house",
+      "things": ["calendar"],
+      "label": "84 days",
+      "says": "he hasn't caught *a single fish*"
+    },
+    {
+      "show": "act",
+      "people": [
+        {
+          "who": "old man",
+          "doing": "row",
+          "face": "calm"
+        }
+      ],
+      "thing": "boat",
+      "says": "so he rows *very far out* alone"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "title": "The Old Man and the Sea",
+  "mood": "suspense",
+  "cast": {
+    "old man": {
+      "body": "man",
+      "age": "old",
+      "hair": "short",
+      "hairColour": "grey",
+      "extra": "beard",
+      "wears": ["shirt", "hat"],
+      "top": "blue",
+      "build": "thin",
+      "skin": "tan"
+    },
+    "boy": {
+      "body": "man",
+      "age": "kid",
+      "hair": "curly",
+      "hairColour": "black",
+      "skin": "tan",
+      "wears": "shirt",
+      "top": "orange"
+    }
+  },
+  "scenes": [
+    {
+      "show": "words",
+      "lines": ["the sharks", "*ate it*"],
+      "who": "old man",
+      "face": "sad",
+      "shadow": "shark"
+    },
+    {
+      "show": "thing",
+      "thing": "bone",
+      "arrow": true,
+      "says": "he comes home with *only the bones*"
+    },
+    {
+      "show": "two",
+      "mood": "friends",
+      "people": [
+        {
+          "who": "old man",
+          "face": "tired",
+          "then": "happy"
+        },
+        {
+          "who": "boy",
+          "face": "crying",
+          "then": "happy"
+        }
+      ],
+      "says": "but the boy *still wants to fish with him*"
+    }
+  ]
+}
