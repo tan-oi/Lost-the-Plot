@@ -1,3 +1,4 @@
+import { indianFontsFor } from "../indian-fonts";
 import { loadFonts, loadJson, loadScript } from "../load";
 
 // Starts the color kit (the code in kits/color/parts) and gets its pictures and fonts.
@@ -57,29 +58,9 @@ export async function addPictures({ B }: ColorKit, list: ShotList) {
   await B.picsReady();
 }
 
-// Which letters each Indian font file has.
-const INDIAN_FONTS = {
-  devanagari: "0900-097F",
-  bengali: "0980-09FF",
-  gurmukhi: "0A00-0A7F",
-  gujarati: "0A80-0AFF",
-  odia: "0B00-0B7F",
-  tamil: "0B80-0BFF",
-  telugu: "0C00-0C7F",
-  kannada: "0C80-0CFF",
-  malayalam: "0D00-0D7F",
-};
-// Marks that many Indian scripts share, like the full stop "।".
-const SHARED_MARKS = "U+0964-0965,U+200C-200D,U+25CC";
-
 const FONTS = [
   { family: "Fredoka", file: "fredoka", weight: "600" },
-  ...Object.entries(INDIAN_FONTS).map(([file, letters]) => ({
-    family: "Plot Words",
-    file,
-    weight: "400 800",
-    unicodeRange: `U+${letters},${SHARED_MARKS}`,
-  })),
+  ...indianFontsFor({ family: "Plot Words", weight: "400 800" }),
 ];
 
 /** Loads the fonts for the words that will be on the screen. */

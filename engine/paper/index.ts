@@ -1,6 +1,6 @@
 import { findCover } from "../cover";
 import type { Film } from "../types";
-import { startPaperKit, type PaperFilm, type SceneList } from "./kit";
+import { loadFilmFonts, startPaperKit, type PaperFilm, type SceneList } from "./kit";
 
 // Turns a JSON list of scenes into a film, using the paper kit.
 export async function openPaperFilm(json: string): Promise<Film> {
@@ -22,6 +22,7 @@ export async function openPaperFilm(json: string): Promise<Film> {
   const fullList = kit.direct(sceneList);
 
   // 5. Print and cut out every person and thing now, so the film plays smoothly later.
+  await loadFilmFonts(json);
   const film = kit.makePaperFilm(fullList);
   await film.ready;
   await printEverything(film);

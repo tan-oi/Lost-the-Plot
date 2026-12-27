@@ -693,7 +693,8 @@ function findMistakes(list, story) {
     bad('"forgot" can have 3 questions, keep the ones that matter most');
   if (mistakes.length === 0) {
     const seconds = direct(list).scenes.reduce((sum, scene) => sum + scene.s, 0);
-    if (seconds > 65) bad(`the film is ${Math.round(seconds)} seconds. Make it shorter than 60`);
+    // Every word of the story is in the film, so a long story makes a long film.
+    if (seconds > 150) bad(`the film is ${Math.round(seconds)} seconds. Use fewer, fuller scenes`);
   }
   return mistakes;
 }

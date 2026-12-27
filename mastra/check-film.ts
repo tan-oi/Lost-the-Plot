@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
 import type { KitName } from "@/engine";
+import { findForeignWords, findWrongNames, findWrongWords } from "./check-words";
+import { startKit, type ColorKit, type PaperKit } from "./kits";
 
 // The tool of the film agent. It finds mistakes in a film, like a place the kit cannot draw.
 // In:  the film (JSON) from the agent.
@@ -14,11 +14,11 @@ const anyFilm = {
   mood: z.string(),
   cast: z.record(z.string(), z.looseObject({})).optional(),
   forgot: z.array(z.string()).optional(),
+  notes: z.looseObject({}).optional(),
 };
 const filmShapes = {
   color: z.looseObject({
     ...anyFilm,
-    notes: z.looseObject({}).optional(),
     shots: z.array(z.looseObject({ shot: z.string(), says: z.string().optional() })).min(1),
   }),
   paper: z.looseObject({
@@ -36,14 +36,14 @@ const filmShapes = {
       .min(1),
   }),
 };
-type ColorFilm = z.infer<typeof filmShapes.color>;
-type PaperFilm = z.infer<typeof filmShapes.paper>;
+export type ColorFilm = z.infer<typeof filmShapes.color>;
+export type PaperFilm = z.infer<typeof filmShapes.paper>;
 export type FilmJson = ColorFilm | PaperFilm;
 
 // What makeFilm gives to the agent and to this tool. The model does not see it.
 export type Try = { film: FilmJson; mistakes: string[] };
 export const filmContext = z.object({
-  story: z.string(),
+  story: z.custom<Story>(),
   kit: z.custom<KitName>(),
   // Runs for every film the agent tries, so makeFilm can take the best one at the end.
   onTry: z.custom<(film: Try) => void>(),
@@ -57,7 +57,7 @@ const makeCheckFilm = (kit: KitName) =>
     inputSchema: z.object({ film: filmShapes[kit] }),
     requestContextSchema: filmContext,
     execute: async ({ film }, { requestContext }) => {
-      const mistakes = findMistakes(kit, film, requestContext.get("story"));
+      const mistakes = findMistakes(film, requestContext.get("story"));
       requestContext.get("onTry")({ film, mistakes });
       return mistakes.length > 0 ? { mistakes } : { mistakes, message: "The film is good." };
     },
@@ -74,88 +74,62 @@ export function readFilm(kit: KitName, text: string): FilmJson | null {
   }
 }
 
-export function findMistakes(kit: KitName, film: FilmJson, story: string) {
-  const mistakes =
-    "scenes" in film ? checkPaper(film as PaperFilm, story) : checkColor(film as ColorFilm, story);
-  const newWords = findNewWords(film, story);
-  if (newWords.length > 0) {
-    const places = kit === "paper" ? '"says", "lines", "label" and "size"' : '"says"';
-    mistakes.push(`They never said: ${newWords.join(", ")}. Use only their own words in ${places}`);
-  }
-  return mistakes;
+/** What the person said, and the same in English. The English is empty if there is none. */
+export type Story = { words: string; meaning: string };
+
+export function findMistakes(film: FilmJson, story: Story) {
+  const { subtitles, names, others } = textsOf(film);
+  return [
+    ...findWrongWords(subtitles, story.words),
+    ...findWrongNames(names, story.words),
+    ...findForeignWords(others, story.words),
+    ...("scenes" in film ? checkPaper(film as PaperFilm, story) : checkColor(film as ColorFilm)),
+  ];
 }
 
-// ---- The words on the screen must be the person's own ----
+// ---- Every text that people can read in the film ----
 
-const wordsIn = (text: string) => text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
-// Small words are fine, and so is another form of the same word (write, writes).
-const isSameWord = (a: string, b: string) =>
-  a === b || (a.length > 3 && b.length > 3 && a.slice(0, 4) === b.slice(0, 4));
+type Texts = { subtitles: string[]; names: string[]; others: string[] };
 
-function textsOnScreen(film: FilmJson): (string | undefined)[] {
-  if ("scenes" in film) {
-    const { scenes } = film as PaperFilm;
-    return scenes.flatMap((scene) => [scene.says, scene.label, scene.size, ...(scene.lines ?? [])]);
-  }
-  return (film as ColorFilm).shots.map((shot) => shot.says);
-}
+const textsOf = (film: FilmJson) =>
+  "scenes" in film ? textsOfPaper(film as PaperFilm) : textsOfColor(film as ColorFilm);
 
-function findNewWords(film: FilmJson, story: string) {
-  const said = wordsIn(story);
-  const shown = new Set(textsOnScreen(film).flatMap((text) => wordsIn(text ?? "")));
-  const newWords = [...shown].filter(
-    (word) => word.length > 3 && !said.some((other) => isSameWord(word, other)),
-  );
-  // One or two are only tidying up. More means that it made something up.
-  return newWords.length > 2 ? newWords : [];
-}
+const textsOfColor = ({ shots, title, forgot = [] }: ColorFilm): Texts => ({
+  subtitles: shots.flatMap(({ says }) => says ?? []),
+  names: [],
+  others: [title, ...forgot],
+});
 
-// ---- The kits, on the server. They only check here, the browser does the drawing. ----
-
-type Pictures = Record<string, unknown>;
-type ColorKit = {
-  B: {
-    missing(film: ColorFilm): string[];
-    picName(pictures: Pictures, name: string): string | null;
-    addPic(name: string, picture: unknown): void;
-    check(film: ColorFilm, options: { story: string }): { fix: string[] };
+function textsOfPaper({ scenes, title, cast = {}, forgot = [] }: PaperFilm): Texts {
+  return {
+    // The big words are the subtitle of their scene.
+    subtitles: scenes.flatMap(({ show, says, lines }) =>
+      show === "words" ? (lines ?? []).join(" ") : (says ?? []),
+    ),
+    names: Object.values(cast).flatMap(({ name }) => (typeof name === "string" ? name : [])),
+    others: [
+      title,
+      ...forgot,
+      ...scenes.flatMap(({ label, size }) => [label ?? [], size ?? []].flat()),
+    ],
   };
-};
-type PaperKit = {
-  B: { PICTURES: Pictures };
-  findMistakes(film: PaperFilm, story: string): string[];
-};
+}
 
-function checkColor(film: ColorFilm, story: string) {
+// ---- What the kits can draw ----
+
+function checkColor(film: ColorFilm) {
   const { kit, pictures } = startKit<ColorKit>("color");
   // The kit cannot draw everything itself. If there is a picture for it, it is not a mistake.
   for (const name of kit.B.missing(film)) {
     const match = kit.B.picName(pictures, name);
     if (match) kit.B.addPic(name, pictures[match]);
   }
-  return kit.B.check(film, { story }).fix;
+  return kit.B.check(film).fix;
 }
 
-function checkPaper(film: PaperFilm, story: string) {
+function checkPaper(film: PaperFilm, { words, meaning }: Story) {
   const { kit, pictures } = startKit<PaperKit>("paper");
   kit.B.PICTURES = pictures;
-  return kit.findMistakes(film, story);
-}
-
-const loaded = new Map<KitName, { open: () => unknown; pictures: Pictures }>();
-
-function startKit<Kit>(name: KitName) {
-  let files = loaded.get(name);
-  if (!files) {
-    // The same files that the browser loads. "npm run dev" and "npm run build" make them.
-    const folder = join(process.cwd(), "public/engine");
-    const code = readFileSync(join(folder, `${name}.js`), "utf8");
-    const pictures = JSON.parse(readFileSync(join(folder, `${name}-pictures.json`), "utf8"));
-    const box: { __kits?: Record<string, () => unknown> } = {};
-    new Function("globalThis", code)(box);
-    files = { open: box.__kits![name], pictures };
-    loaded.set(name, files);
-  }
-  // A fresh kit every time, so two films never mix.
-  return { kit: files.open() as Kit, pictures: files.pictures };
+  // Our map has English names, so we look for them in both.
+  return kit.findMistakes(film, `${words}\n${meaning}`);
 }

@@ -4,7 +4,7 @@ import { Agent } from "@mastra/core/agent";
 import { RequestContext } from "@mastra/core/request-context";
 import type { z } from "zod";
 import type { KitName } from "@/engine";
-import { checkFilm, filmContext, findMistakes, readFilm, type Try } from "./check-film";
+import { checkFilm, filmContext, findMistakes, readFilm, type Story, type Try } from "./check-film";
 
 // Runs on the server. Turns a story into a film (the JSON that the engine draws).
 // Every kit has its own rules (kits/<kit>/prompt.md) and its own menu (OPTIONS.md).
@@ -26,17 +26,17 @@ export const filmAgent = new Agent({
 });
 
 // prompt.md has the rules, with three empty places. OPTIONS.md is the menu of what we can draw.
-function writeInstructions(kit: KitName, story: string) {
+function writeInstructions(kit: KitName, story: Story) {
   const rules = readFileSync(join(process.cwd(), `kits/${kit}/prompt.md`), "utf8");
   const options = readFileSync(join(process.cwd(), `kits/${kit}/OPTIONS.md`), "utf8");
   return rules
     .replace("{{OPTIONS}}", () => options)
     .replace("{{BEFORE}}", () => "") // later: what happened on the days before
-    .replace("{{RAMBLE}}", () => story);
+    .replace("{{RAMBLE}}", () => story.words);
 }
 
 // 2. Use it: story and kit in, film out.
-export async function makeFilm(story: string, kit: KitName) {
+export async function makeFilm(story: Story, kit: KitName) {
   const tries: Try[] = [];
   const requestContext: FilmContext = new RequestContext();
   requestContext.set("story", story);
@@ -52,7 +52,7 @@ export async function makeFilm(story: string, kit: KitName) {
 
   // It wrote the film as text and did not use the tool. Take it from there.
   const written = readFilm(kit, text);
-  if (written) tries.push({ film: written, mistakes: findMistakes(kit, written, story) });
+  if (written) tries.push({ film: written, mistakes: findMistakes(written, story) });
 
   // Take the film with the fewest mistakes. A small one is fine, the kit then draws the closest thing.
   const best = tries.sort((a, b) => a.mistakes.length - b.mistakes.length)[0];

@@ -19,7 +19,7 @@ export async function translate(text: string) {
   return answers.map((answer) => answer.translated_text).join(" ");
 }
 
-function isEnglish(text: string) {
+export function isEnglish(text: string) {
   return !/[^\P{Letter}\p{Script=Latin}]/u.test(text);
 }
 

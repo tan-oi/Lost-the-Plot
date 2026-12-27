@@ -1,5 +1,5 @@
 import { makeFilm } from "@/mastra/film-agent";
-import { translate } from "@/voice/translate";
+import { isEnglish, translate } from "@/voice/translate";
 
 // In:  { "text": "what the person said", "kit": "color" or "paper" }
 // Out: { "film": the JSON for the engine }, or { "problem": "what went wrong" }
@@ -23,13 +23,24 @@ export async function POST(request: Request) {
   }
 
   try {
-    const english = await translate(text);
-    return Response.json({ film: await makeFilm(english, kit) });
+    // The words go on exactly as they are. The English only helps the agent to understand them.
+    const story = { words: text, meaning: await explain(text) };
+    return Response.json({ film: await makeFilm(story, kit) });
   } catch (error) {
     console.error("Film:", error);
     return Response.json(
       { problem: "The film did not work this time. The terminal shows the reason." },
       { status: 502 },
     );
+  }
+}
+
+async function explain(text: string) {
+  if (isEnglish(text)) return "";
+  try {
+    return await translate(text);
+  } catch (error) {
+    console.warn("Film, no English to help:", error);
+    return "";
   }
 }

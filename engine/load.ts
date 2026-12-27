@@ -47,7 +47,8 @@ export type Font = {
 export async function loadFonts(fonts: Font[], styles: string[], words: string) {
   // 1. Tell the browser which fonts exist. This doesn't download them yet.
   for (const { family, file, weight, style = "normal", unicodeRange } of fonts) {
-    await loadOnce(`font ${file}`, async () => {
+    // Two families can use the same file, so the file name alone is not enough.
+    await loadOnce(`font ${family} ${weight} ${style} ${file}`, async () => {
       const settings = { weight, style, ...(unicodeRange && { unicodeRange }) };
       document.fonts.add(new FontFace(family, `url(/engine/fonts/${file}.woff2)`, settings));
     });

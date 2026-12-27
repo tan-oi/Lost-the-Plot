@@ -1,3 +1,4 @@
+import { indianFontsFor } from "../indian-fonts";
 import { loadFonts, loadJson, loadScript, type Font } from "../load";
 import type { DrawOptions } from "../types";
 
@@ -34,7 +35,7 @@ export type PaperKit = {
   ): { L: Float32Array<ArrayBuffer>; R: Float32Array<ArrayBuffer>; rate: number };
 };
 
-const FONTS: Font[] = [
+const ENGLISH_FONTS: Font[] = [
   { family: "PF", file: "PF-900-normal", weight: "900" },
   { family: "PF", file: "PF-900-italic", weight: "900", style: "italic" },
   { family: "LF", file: "LF-800-normal", weight: "800" },
@@ -42,13 +43,15 @@ const FONTS: Font[] = [
   { family: "CV", file: "CV-700-normal", weight: "700" },
   { family: "SE", file: "SE-400-normal", weight: "400" },
 ];
+const FONTS = [...ENGLISH_FONTS, ...ENGLISH_FONTS.flatMap(indianFontsFor)];
+const STYLES = ENGLISH_FONTS.map(
+  ({ family, weight, style = "normal" }) => `${style} ${weight} 40px ${family}`,
+);
 
 export async function startPaperKit(): Promise<PaperKit> {
-  // The kit loads the fonts itself when a film starts. Here we only tell the browser where they are.
   const [pictures] = await Promise.all([
     loadJson<object>("/engine/paper-pictures.json"),
     loadScript("/engine/paper.js"),
-    loadFonts(FONTS, [], ""),
   ]);
   const page = globalThis as unknown as { __kits: { paper(): PaperKit } };
   const kit = page.__kits.paper();
@@ -56,3 +59,6 @@ export async function startPaperKit(): Promise<PaperKit> {
   kit.B.PICTURES = { ...pictures };
   return kit;
 }
+
+/** Loads the fonts for the words of this film. The kit itself only asks for English letters. */
+export const loadFilmFonts = (words: string) => loadFonts(FONTS, STYLES, words);
