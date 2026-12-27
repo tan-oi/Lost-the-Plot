@@ -1,5 +1,6 @@
 "use client";
 
+import type { SnapshotFrom } from "xstate";
 import { createActorContext, useSelector } from "@xstate/react";
 import { openBook as findOpenBook, appMachine, finderOf } from "./app-machine";
 import type { Book } from "@/books/book";
@@ -34,3 +35,7 @@ export function useIsProcessing() {
   const day = App.useSelector(({ context }) => context.days[context.bookId ?? ""]);
   return useSelector(day, (snapshot) => snapshot?.value === "processing");
 }
+
+/** Is any book making its clip now? Also the ones that are not open. */
+export const isMakingClip = ({ context }: SnapshotFrom<typeof appMachine>) =>
+  Object.values(context.days).some((day) => statusOf(day.getSnapshot()) === "processing");

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { Book } from "@/books/book";
+import { dayOf, type Book } from "@/books/book";
 import { shortTitle } from "@/books/texts";
 import { scatter } from "../ink/math";
 import { paintSpinePicture } from "../ink/paint-cover";
@@ -12,7 +12,7 @@ const thickness = (book: Book) => book.title.length % 4;
 const shortness = (book: Book) => scatter(book.title.length * 3.7);
 
 /**
- * The back of a finished book. At the bottom of the home screen the spines are cut off
+ * The back of a book. At the bottom of the home screen the spines are cut off
  * by the edge. With `isWhole` they stand free.
  */
 export function Spine({ book, onOpen, isWhole = false }: Props) {
@@ -21,7 +21,7 @@ export function Spine({ book, onOpen, isWhole = false }: Props) {
     : "mt-[calc(var(--short)*16px)] h-[230px] rounded-[3px_5px_0_0]";
   return (
     <button
-      aria-label={`${book.title}, finished`}
+      aria-label={`${book.title}, ${book.isFinished ? "finished" : `day ${dayOf(book)}`}`}
       onClick={(event) => {
         touch(event.currentTarget);
         onOpen();

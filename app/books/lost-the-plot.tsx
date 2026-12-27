@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { saveBooks } from "@/books/storage";
 import { Ink } from "./ink/ink";
 import { isSampleShelf } from "./machine/actors";
-import { App } from "./machine/app-context";
+import { App, isMakingClip } from "./machine/app-context";
 import { AddBook } from "./screens/add-book";
 import { BookPage } from "./screens/book-page";
 import { Clips } from "./screens/clips";
@@ -23,6 +23,7 @@ export function LostThePlot() {
         <Ink />
       </main>
       <KeepBooks />
+      <WarnBeforeLeaving />
       <Keys />
     </App.Provider>
   );
@@ -60,6 +61,20 @@ function KeepBooks() {
   useEffect(() => {
     if (isOpen && !isSampleShelf()) void saveBooks(books);
   }, [books, isOpen]);
+  return null;
+}
+
+/** A refresh loses every clip that is being made. So the browser asks first. */
+function WarnBeforeLeaving() {
+  const app = App.useActorRef();
+
+  useEffect(() => {
+    function ask(event: BeforeUnloadEvent) {
+      if (isMakingClip(app.getSnapshot())) event.preventDefault();
+    }
+    addEventListener("beforeunload", ask);
+    return () => removeEventListener("beforeunload", ask);
+  }, [app]);
   return null;
 }
 

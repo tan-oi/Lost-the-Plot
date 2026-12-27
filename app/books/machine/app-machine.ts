@@ -112,9 +112,8 @@ const watchToday = [
   { type: "tellDay", params: { type: "WATCHED" } },
 ] as const;
 
-const makeFromTurns = [{ type: "keepTurns" }, { type: "makeClip" }] as const;
-
-// The talking is over. The connection can also break, but the words we heard are still good.
+// The talking is over, so they can check their words. The connection can also break, but the words
+// we heard are still good.
 const endOfTalk = [
   {
     guard: "heardNothing",
@@ -124,7 +123,7 @@ const endOfTalk = [
       params: "I didn’t catch any words. Try again, or type instead.",
     },
   },
-  { target: "#app.today.quiet", actions: makeFromTurns },
+  { target: "#app.today.typing", actions: { type: "keepTurns" } },
 ] as const;
 
 export const appMachine = setup({
@@ -436,11 +435,11 @@ export const appMachine = setup({
               on: { DONE_TALKING: "finishing" },
             },
             // Sarvam cleans up the last words, and then says that it is done.
-            // If it stays silent, or they go back, we use the words that we have.
+            // If it stays silent, or they go back, we keep the words that we have.
             finishing: {
               entry: "stopListening",
               after: { [longestCleanUp]: endOfTalk },
-              on: { BACK: { guard: "heardWords", target: "#app.book", actions: makeFromTurns } },
+              on: { BACK: { guard: "heardWords", target: "#app.book", actions: "keepTurns" } },
             },
           },
         },

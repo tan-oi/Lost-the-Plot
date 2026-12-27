@@ -35,7 +35,7 @@ export function Home() {
 
       <Desk books={beingRead(books)} front={front} />
       {front ? <FrontBook book={front} /> : <EmptyDesk />}
-      {finished(books).length > 0 && <Shelf books={books} />}
+      {books.length > 0 && <Shelf books={books} />}
     </Screen>
   );
 }
@@ -156,7 +156,7 @@ function EmptyDesk() {
   );
 }
 
-/** The finished books, along the bottom of the screen. */
+/** Every book, along the bottom of the screen. The ones they still read come first. */
 function Shelf({ books }: { books: Book[] }) {
   const app = App.useActorRef();
   return (
@@ -168,7 +168,7 @@ function Shelf({ books }: { books: Book[] }) {
         {seeAllLabel(books)}
       </button>
       <div className="flex h-[calc(100%-44px)] gap-[5px] overflow-x-auto overflow-y-hidden px-edge pt-3.5 [scrollbar-width:none] before:m-auto after:m-auto">
-        {finished(books).map((book) => (
+        {[...beingRead(books), ...finished(books)].map((book) => (
           <Spine
             key={book.id}
             book={book}

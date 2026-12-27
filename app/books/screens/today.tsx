@@ -107,7 +107,7 @@ function Processing({ book }: { book: Book }) {
       words={
         hasDrawings ? <Drawings shapes={ready} /> : <RetoldWords words={book.next?.words ?? ""} />
       }
-      note="You can leave. It keeps going."
+      note="You can open your other books. Just don’t refresh or close this page."
     >
       <Pill look="second" onClick={() => app.send({ type: "BACK_HOME" })}>
         Back to your books
