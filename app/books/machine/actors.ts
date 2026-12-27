@@ -1,0 +1,136 @@
+import { fromCallback, fromPromise } from "xstate";
+import type { Book, Clip } from "@/books/book";
+import { makeClip, openClip, openMovie } from "@/books/clip-films";
+import { loadPictures } from "@/books/pictures";
+import { loadBooks } from "@/books/storage";
+import { saveMp4, toBuffer, type Film } from "@/engine";
+import { download } from "@/app/engine/download";
+import { playFilm } from "@/app/engine/play-film";
+import type { DictateMessage } from "@/voice/dictate";
+import { listen } from "@/voice/listen";
+import { voice } from "../ink/loudness";
+
+const pageMoves = 1200; // milliseconds
+const wait = (time: number) => new Promise((done) => setTimeout(done, time));
+
+// The slow work of the app. The machine starts these, and stops them when they are not needed.
+
+export type OpenedFilm = { film: Film; music: AudioBuffer };
+/** What somebody wants to watch: one day, or the whole movie. */
+export type Showing = { kind: "clip"; index: number } | { kind: "movie" };
+
+/**
+ * The books of this browser. A new visitor gets one sample book.
+ * With ?samples in the address: all our sample books, which are not saved.
+ */
+export const shelfLoader = fromPromise(async () => {
+  const books = isSampleShelf() ? await loadSampleShelf() : await loadOwnShelf();
+  await loadPictures(books.flatMap(picturesOf));
+  return books;
+});
+
+export const isSampleShelf = () => new URLSearchParams(location.search).has("samples");
+
+async function loadOwnShelf() {
+  const books = await loadBooks();
+  if (books.length > 0) return books;
+  const { makeSampleBook } = await import("@/books/samples");
+  return [makeSampleBook()];
+}
+
+async function loadSampleShelf() {
+  const { makeSampleBooks } = await import("@/books/samples");
+  return makeSampleBooks();
+}
+
+const picturesOf = ({ clips, next }: Book) =>
+  [...clips, next?.clip].flatMap((clip) => (clip ? [clip.picture] : []));
+
+export type MicrophoneEvent =
+  | { type: "MICROPHONE_ON" }
+  | { type: "HEARD"; message: DictateMessage }
+  | { type: "MICROPHONE_FAILED"; problem: string };
+
+export const microphone = fromCallback<{ type: "STOP" }>(({ sendBack, receive }) => {
+  const send = (event: MicrophoneEvent) => sendBack(event);
+  const opening = listen(
+    (message) => send({ type: "HEARD", message }),
+    (loudness) => (voice.loudness = loudness),
+  );
+
+  opening.then(
+    () => send({ type: "MICROPHONE_ON" }),
+    (error) => send({ type: "MICROPHONE_FAILED", problem: explain(error) }),
+  );
+  receive(() => void opening.then((listener) => listener.stop()));
+
+  return function turnOff() {
+    voice.loudness = 0;
+    opening.then((listener) => listener.cancel()).catch(() => {});
+  };
+});
+
+function explain(error: unknown) {
+  const name = error instanceof DOMException ? error.name : "";
+  if (name === "NotAllowedError") return "The mic is blocked here. Allow it, or type instead.";
+  if (name === "NotFoundError") return "No mic found. You can type instead.";
+  return "The mic did not start. Try again, or type instead.";
+}
+
+export type MakerInput = { words: string; style: Book["style"] };
+
+export const clipMaker = fromPromise<Clip, MakerInput>(({ input }) =>
+  makeClip(input.words, input.style),
+);
+
+/**
+ * The last film of a book. It moves behind the page of that book.
+ * Opening a film keeps the browser busy, so we first wait until the page has moved in.
+ */
+export const roomOpener = fromPromise<Film | null, { book: Book }>(async ({ input }) => {
+  const clip = input.book.clips.at(-1);
+  await wait(pageMoves);
+  return clip ? openClip(clip, input.book.style) : null;
+});
+
+export const filmOpener = fromPromise<OpenedFilm, { book: Book; showing: Showing }>(
+  async ({ input: { book, showing } }) => {
+    const film =
+      showing.kind === "movie"
+        ? await openMovie(book)
+        : await openClip(book.clips[showing.index], book.style);
+    return { film, music: await toBuffer(film) };
+  },
+);
+
+export const player = fromCallback<{ type: "none" }, OpenedFilm>(({ sendBack, input }) =>
+  playFilm({
+    film: input.film,
+    music: Promise.resolve(input.music),
+    from: 0,
+    onSecond: () => {},
+    onEnd: () => sendBack({ type: "FILM_OVER" }),
+  }),
+);
+
+export const videoSaver = fromCallback<{ type: "none" }, { film: Film }>(({ sendBack, input }) => {
+  const stopper = new AbortController();
+  const { film } = input;
+
+  saveMp4(film, {
+    signal: stopper.signal,
+    onProgress: (part) => sendBack({ type: "VIDEO_PROGRESS", percent: Math.round(part * 100) }),
+  }).then(
+    (video) => {
+      download(video, `${film.title}.mp4`);
+      sendBack({ type: "VIDEO_SAVED" });
+    },
+    (error) => {
+      if (stopper.signal.aborted) return;
+      console.error("Video:", error);
+      sendBack({ type: "VIDEO_FAILED" });
+    },
+  );
+
+  return () => stopper.abort();
+});
