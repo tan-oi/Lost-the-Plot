@@ -5,7 +5,15 @@ import { loadFonts, loadJson, loadScript } from "../load";
 
 export type Shot = { says?: string };
 export type ShotList = { title?: string; shots: Shot[] };
-export type KitFilm = { title: string; seconds: number; mood?: string; draw(second: number): void };
+export type KitFilm = {
+  title: string;
+  seconds: number;
+  mood?: string;
+  /** False hides the words. */
+  captions: boolean;
+  shots: { start: number; seconds: number }[];
+  draw(second: number): void;
+};
 export type VoiceClip = { seconds: number; rate: number; L: Float32Array; R: Float32Array | null };
 export type KitOptions = { clips?: Record<string, VoiceClip> };
 

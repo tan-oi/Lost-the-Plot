@@ -1,3 +1,4 @@
+import { findCover } from "../cover";
 import type { Film } from "../types";
 import { startPaperKit, type PaperFilm, type SceneList } from "./kit";
 
@@ -36,8 +37,14 @@ export async function openPaperFilm(json: string): Promise<Film> {
     problems,
     canvas: film.canvas,
     draw: film.draw,
+    cover: findCover(...lastScene(film)),
     sound: makeSound,
   };
+}
+
+/** Start and end of the last scene with a picture. After it comes only the card with the title. */
+function lastScene({ starts }: PaperFilm): [number, number] {
+  return [starts.at(-2)!, starts.at(-1)!];
 }
 
 const printStep = 1 / 8; // seconds of film

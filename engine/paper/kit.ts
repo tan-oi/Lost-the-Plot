@@ -1,4 +1,5 @@
 import { loadFonts, loadJson, loadScript, type Font } from "../load";
+import type { DrawOptions } from "../types";
 
 // Starts the paper kit (the code in kits/paper) and gets its pictures and fonts.
 // This file also lists the kit functions we use, so our editor can help us.
@@ -11,8 +12,10 @@ export type FullList = { title?: string; mood?: string; scenes: { s: number }[] 
 export type PaperFilm = {
   canvas: HTMLCanvasElement;
   seconds: number;
+  /** When each scene starts. */
+  starts: number[];
   ready: Promise<void>;
-  draw(second: number): void;
+  draw(second: number, options?: DrawOptions): void;
 };
 
 export type PaperKit = {

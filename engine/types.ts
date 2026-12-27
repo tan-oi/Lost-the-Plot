@@ -8,9 +8,16 @@ export type Film = {
   /** The page the film is painted on. */
   canvas: HTMLCanvasElement;
   /** Paints one second on the canvas. Any second works, in any order. */
-  draw(second: number): void;
+  draw(second: number, options?: DrawOptions): void;
+  /** Two moments in the last scene. Everything is in its place between them. */
+  cover: { from: number; to: number };
   /** Makes the music. */
   sound(): Sound;
+};
+
+export type DrawOptions = {
+  /** False leaves out the words at the bottom. Good for covers. */
+  words?: boolean;
 };
 
 /** Raw sound for the left and right speaker. `rate` is how many numbers make one second. */

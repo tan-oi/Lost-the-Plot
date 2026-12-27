@@ -7,7 +7,8 @@ import {
   type ShotList,
   type VoiceClip,
 } from "./kit";
-import type { Film, FilmOptions } from "../types";
+import { findCover } from "../cover";
+import type { DrawOptions, Film, FilmOptions } from "../types";
 
 // Turns a JSON list of shots into a film, using the color kit.
 export async function openColorFilm(json: string, { voices = {} }: FilmOptions): Promise<Film> {
@@ -39,6 +40,8 @@ export async function openColorFilm(json: string, { voices = {} }: FilmOptions):
     return { left: L, right: R, rate };
   }
 
+  const lastShot = kitFilm.shots.at(-1)!;
+
   // 7. Give everything back as one film.
   return {
     title: kitFilm.title,
@@ -46,6 +49,7 @@ export async function openColorFilm(json: string, { voices = {} }: FilmOptions):
     problems,
     canvas,
     draw: paintSecond,
+    cover: findCover(lastShot.start, lastShot.start + lastShot.seconds),
     sound: makeSound,
   };
 }
@@ -86,11 +90,12 @@ function makePainter({ B }: ColorKit, kitFilm: KitFilm) {
   const brush = canvas.getContext("2d", { alpha: false })!;
   B.quality = 1;
 
-  function paintSecond(second: number) {
+  function paintSecond(second: number, { words = true }: DrawOptions = {}) {
     // Tell the kit which page to paint on, and start from the normal position.
     B.g = brush;
     brush.setTransform(1, 0, 0, 1, 0, 0);
     // The kit does the painting.
+    kitFilm.captions = words;
     kitFilm.draw(second);
   }
 
