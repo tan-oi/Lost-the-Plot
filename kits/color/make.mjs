@@ -178,7 +178,8 @@ async function make(file, model) {
         content: read("prompt.md")
           .replace("{{OPTIONS}}", () => read("OPTIONS.md"))
           .replace("{{BEFORE}}", () => before(book))
-          .replace("{{RAMBLE}}", () => ramble),
+          .replace("{{STORY}}", () => ramble)
+          .replace("{{MEANING}}", () => "there is none, STORY is all you have"),
       },
     ];
     let r = await ask(model, messages),

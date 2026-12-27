@@ -40,13 +40,14 @@ export const filmAgent = new Agent({
 });
 
 // prompt.md has the rules, with empty places. OPTIONS.md is the menu of what we can draw.
-function writeInstructions(kit: KitName, { words }: Story, before: Before) {
+function writeInstructions(kit: KitName, { words, meaning }: Story, before: Before) {
   const rules = readFileSync(join(process.cwd(), `kits/${kit}/prompt.md`), "utf8");
   const options = readFileSync(join(process.cwd(), `kits/${kit}/OPTIONS.md`), "utf8");
   return rules
     .replace("{{OPTIONS}}", () => options)
     .replace("{{BEFORE}}", () => writeBefore(before))
-    .replace("{{RAMBLE}}", () => words);
+    .replace("{{STORY}}", () => words)
+    .replace("{{MEANING}}", () => meaning || "there is none, STORY is all you have");
 }
 
 // 2. Use it: story, kit and the days before in, film out.
