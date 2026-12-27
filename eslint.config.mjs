@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The kits are not checked, only our own code is.
     "kits/**",
+    // The design we built from.
+    "lost-the-plot-ui/**",
     "public/engine/**",
   ]),
 ]);

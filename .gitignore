@@ -45,3 +45,7 @@ next-env.d.ts
 
 # made by kits/paper/build.mjs
 /kits/paper/play.html
+
+# videos and pictures for the landing page and the sample books (made by backstage/scripts)
+/public/films/
+/public/samples/

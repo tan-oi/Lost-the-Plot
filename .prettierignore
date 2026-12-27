@@ -24,3 +24,6 @@ kits/paper/pictures.json
 # Data and instructions, not code
 kits/color/pictures.json
 *.md
+
+# The design we built from
+lost-the-plot-ui

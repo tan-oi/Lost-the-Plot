@@ -1,26 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const onest = localFont({
+  src: "./fonts/onest.woff2",
+  variable: "--font-onest",
+  weight: "100 900",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Lost the Plot",
-  description: "Talk about your book. Get a short film of it.",
+  description: "Say what you remember of your book. Get the next scene of your film.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${onest.variable} h-full scheme-light`}>
+      <body className="min-h-full bg-paper font-sans text-ink">{children}</body>
     </html>
   );
 }
