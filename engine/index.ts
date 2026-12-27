@@ -31,5 +31,6 @@ export async function openFilm(
 }
 
 // Things other files can use from here.
+export { finishDrawings, type Shapes } from "./drawings";
 export { saveMp4, toBuffer } from "./mp4";
 export type { Film, FilmOptions, Sound } from "./types";

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import eightyDays from "@/backstage/samples/color/80-days.json";
+import hamid from "@/backstage/samples/color/hamid.json";
 import kabuliwala from "@/backstage/samples/color/kabuliwala.json";
 import theKey from "@/backstage/samples/color/key.json";
 import whyWeSleep from "@/backstage/samples/color/why-we-sleep.json";
@@ -16,7 +17,7 @@ const toSample = (film: { title: string }) => ({
 });
 
 const samples = {
-  color: [kabuliwala, eightyDays, whyWeSleep, theKey].map(toSample),
+  color: [kabuliwala, eightyDays, whyWeSleep, theKey, hamid].map(toSample),
   paper: [paperKabuliwala, paperEightyDays].map(toSample),
 };
 

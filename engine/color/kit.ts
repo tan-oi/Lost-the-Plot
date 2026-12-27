@@ -29,6 +29,8 @@ export type ColorKit = {
     missing(list: ShotList): string[];
     picName(pictures: object, name: string): string | null;
     addPic(name: string, picture: unknown): void;
+    useDrawings(film: object): string[];
+    finishDrawings(film: object, shapes: Record<string, string>): object;
     picsReady(): Promise<unknown>;
     film(list: ShotList, options: KitOptions): KitFilm;
     pick(from: object, name: unknown, fallback: string, what: string): string;
@@ -43,14 +45,14 @@ export async function startColorKit(): Promise<ColorKit> {
 }
 
 /** The kit can't draw everything itself. For the rest, it uses a small picture with a matching name. */
-export async function addMissingPictures({ B }: ColorKit, list: ShotList) {
+export async function addPictures({ B }: ColorKit, list: ShotList) {
   const missingNames = B.missing(list);
-  if (missingNames.length === 0) return;
-
-  const pictures = await loadJson<Record<string, unknown>>("/engine/color-pictures.json");
-  for (const name of missingNames) {
-    const match = B.picName(pictures, name);
-    if (match) B.addPic(name, pictures[match]);
+  if (missingNames.length > 0) {
+    const pictures = await loadJson<Record<string, unknown>>("/engine/color-pictures.json");
+    for (const name of missingNames) {
+      const match = B.picName(pictures, name);
+      if (match) B.addPic(name, pictures[match]);
+    }
   }
   await B.picsReady();
 }

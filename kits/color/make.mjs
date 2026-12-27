@@ -19,6 +19,7 @@ for (const p of [
   "creatures",
   "things",
   "pictures",
+  "drawn",
   "places",
   "shared",
   "gap",

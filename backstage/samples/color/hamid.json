@@ -1,0 +1,305 @@
+{
+  "title": "हामिद का चिमटा",
+  "mood": "story",
+  "cast": {
+    "hamid": {
+      "age": "kid",
+      "build": "thin",
+      "skin": "brown",
+      "hair": "short",
+      "hairColour": "black",
+      "top": "yellow",
+      "bottom": "blue"
+    },
+    "dadi": {
+      "age": "old",
+      "build": "round",
+      "skin": "brown",
+      "hair": "bun",
+      "hairColour": "grey",
+      "top": "red",
+      "bottom": "white",
+      "wears": "dress"
+    },
+    "friend1": {
+      "age": "kid",
+      "skin": "tan",
+      "hair": "curly",
+      "hairColour": "black",
+      "top": "teal",
+      "bottom": "navy"
+    },
+    "friend2": {
+      "age": "kid",
+      "skin": "light",
+      "hair": "spiky",
+      "hairColour": "brown",
+      "top": "green",
+      "bottom": "brown"
+    },
+    "shopkeeper": {
+      "age": "adult",
+      "build": "round",
+      "skin": "brown",
+      "hair": "balding",
+      "hairColour": "black",
+      "top": "orange",
+      "bottom": "navy",
+      "extra": ["moustache"]
+    }
+  },
+  "forgot": ["उसके दोस्तों के नाम क्या थे?"],
+  "notes": {
+    "story": "Hamid is a small boy who has no mother or father and lives with his grandmother. It is Eid, and all the children are going to the fair. Everyone has lots of money, but Hamid has only three paise. His friends buy toys and eat sweets and tease him, but Hamid eats nothing. He buys a chimta (tongs) for his grandmother, because her hand burns while she makes rotis. Grandmother is angry that he ate nothing, then she understands and starts to cry. The teller has forgotten the names of his friends.",
+    "what changes": "The three paise become a chimta (tongs). Hamid's empty hands come home with something for his grandmother, and her anger turns into tears.",
+    "why": "He spends his only money on tongs so his grandmother's hand won't burn while she makes rotis.",
+    "what's surprising": "The boy with the least money is the one who buys nothing for himself.",
+    "missing": "No tongs, roti or toy picture in the kit, so they are drawn (fallbacks: pan, flatbread, ball)."
+  },
+  "shots": [
+    {
+      "shot": "close face",
+      "says": "एक छोटा लड़का है, हामिद।",
+      "place": "village",
+      "time": "day",
+      "people": [
+        {
+          "who": "hamid",
+          "face": "calm"
+        }
+      ],
+      "seconds": 4
+    },
+    {
+      "shot": "two together",
+      "says": "उसके मम्मी पापा नहीं हैं, वो बस अपनी दादी के साथ रहता है।",
+      "place": "room",
+      "time": "day",
+      "people": [
+        {
+          "who": "hamid",
+          "face": "happy"
+        },
+        {
+          "who": "dadi",
+          "face": "happy"
+        }
+      ],
+      "seconds": 7
+    },
+    {
+      "shot": "far",
+      "says": "ईद का दिन है, और सब बच्चे मेले जा रहे हैं।",
+      "place": "road",
+      "time": "day",
+      "people": [
+        {
+          "who": "hamid",
+          "doing": "walk",
+          "face": "calm"
+        },
+        {
+          "who": "friend1",
+          "doing": "walk",
+          "face": "happy"
+        },
+        {
+          "who": "friend2",
+          "doing": "walk",
+          "face": "happy"
+        }
+      ],
+      "seconds": 6
+    },
+    {
+      "shot": "crowd",
+      "says": "सबके पास बहुत पैसे हैं,",
+      "place": "square",
+      "time": "day",
+      "people": [
+        {
+          "who": "friend1",
+          "face": "happy"
+        },
+        {
+          "who": "friend2",
+          "face": "happy"
+        }
+      ],
+      "thing": {
+        "what": "money",
+        "amount": 100
+      },
+      "camera": "pull back",
+      "seconds": 4
+    },
+    {
+      "shot": "close face",
+      "says": "और हामिद के पास सिर्फ तीन पैसे।",
+      "place": "square",
+      "time": "day",
+      "people": [
+        {
+          "who": "hamid",
+          "face": "sad"
+        }
+      ],
+      "thing": {
+        "what": "money",
+        "amount": 3
+      },
+      "camera": "push in",
+      "seconds": 4.5
+    },
+    {
+      "shot": "two together",
+      "says": "उसके दोस्त खिलौने लेते हैं, मिठाई खाते हैं,",
+      "place": "shop",
+      "time": "day",
+      "people": [
+        {
+          "who": "friend1",
+          "doing": "hold",
+          "face": "delighted",
+          "holds": "toy"
+        },
+        {
+          "who": "friend2",
+          "face": "happy"
+        }
+      ],
+      "thing": "sweets",
+      "seconds": 6
+    },
+    {
+      "shot": "far",
+      "says": "और उसे चिढ़ाते हैं।",
+      "place": "square",
+      "time": "day",
+      "people": [
+        {
+          "who": "friend1",
+          "doing": "point",
+          "face": "laughing"
+        },
+        {
+          "who": "friend2",
+          "face": "laughing"
+        },
+        {
+          "who": "hamid",
+          "face": "sad"
+        }
+      ],
+      "transition": "cut",
+      "seconds": 4
+    },
+    {
+      "shot": "close face",
+      "says": "पर हामिद कुछ नहीं खाता।",
+      "place": "square",
+      "time": "day",
+      "people": [
+        {
+          "who": "hamid",
+          "face": "sad"
+        }
+      ],
+      "seconds": 4
+    },
+    {
+      "shot": "two together",
+      "says": "वो अपनी दादी के लिए एक चिमटा खरीदता है,",
+      "place": "shop",
+      "time": "day",
+      "people": [
+        {
+          "who": "hamid",
+          "doing": "give",
+          "face": "calm"
+        },
+        {
+          "who": "shopkeeper",
+          "doing": "take",
+          "face": "happy"
+        }
+      ],
+      "thing": "chimta tongs",
+      "seconds": 6
+    },
+    {
+      "shot": "close face",
+      "says": "क्योंकि रोटी बनाते टाइम उनका हाथ जल जाता है।",
+      "place": "kitchen",
+      "time": "day",
+      "people": [
+        {
+          "who": "dadi",
+          "face": "worried",
+          "turns_to": "sad"
+        }
+      ],
+      "thing": "roti flatbread",
+      "transition": "fade",
+      "seconds": 6
+    },
+    {
+      "shot": "two together",
+      "says": "दादी पहले तो गुस्सा करती हैं, कि तूने कुछ खाया क्यों नहीं।",
+      "place": "room",
+      "time": "day",
+      "people": [
+        {
+          "who": "dadi",
+          "face": "angry"
+        },
+        {
+          "who": "hamid",
+          "doing": "give",
+          "face": "worried",
+          "holds": "chimta tongs"
+        }
+      ],
+      "seconds": 7
+    },
+    {
+      "shot": "close face",
+      "says": "फिर वो समझ जाती हैं, और रोने लगती हैं।",
+      "place": "room",
+      "time": "day",
+      "people": [
+        {
+          "who": "dadi",
+          "doing": "cry",
+          "face": "sad",
+          "holds": "chimta tongs"
+        }
+      ],
+      "camera": "push in",
+      "seconds": 5.5
+    },
+    {
+      "shot": "two together",
+      "says": "उसके दोस्तों के नाम मैं भूल गया।",
+      "place": "square",
+      "time": "sunset",
+      "people": [
+        {
+          "who": "friend1",
+          "face": "laughing"
+        },
+        {
+          "who": "friend2",
+          "face": "happy"
+        }
+      ],
+      "transition": "fade",
+      "seconds": 5
+    }
+  ],
+  "drawn": {
+    "chimta tongs": "<path d=\"M200 34C176 34 166 52 164 76Q140 200 116 338Q110 364 138 370Q166 374 174 352Q186 250 198 142Q200 130 202 142Q214 250 226 352Q234 374 262 370Q290 364 284 338Q260 200 236 76C234 52 224 34 200 34Z\" fill=\"#c98a3c\"/><path d=\"M200 36C178 36 168 54 166 78Q142 200 118 336Q112 358 132 366Q138 344 150 292Q170 186 182 86Q186 58 200 50Z\" fill=\"#e8b968\"/><path d=\"M200 36C222 36 232 54 234 78Q258 200 282 336Q288 358 268 368Q262 344 250 292Q230 186 218 86Q214 58 200 50Z\" fill=\"#9a5f22\"/><path d=\"M200 138Q188 250 176 348Q172 362 158 368Q180 300 194 150Z\" fill=\"#a86a28\"/><path d=\"M202 138Q214 250 226 348Q230 362 244 368Q222 300 208 150Z\" fill=\"#dba75a\"/><ellipse cx=\"200\" cy=\"58\" rx=\"30\" ry=\"20\" fill=\"#b87a30\"/><ellipse cx=\"200\" cy=\"58\" rx=\"18\" ry=\"11\" fill=\"#7a4a18\"/><ellipse cx=\"200\" cy=\"58\" rx=\"5\" ry=\"5\" fill=\"#e8b968\"/><ellipse cx=\"188\" cy=\"48\" rx=\"9\" ry=\"5\" fill=\"#f0c87a\"/><ellipse cx=\"200\" cy=\"142\" rx=\"7\" ry=\"12\" fill=\"#6f4418\"/><ellipse cx=\"244\" cy=\"180\" rx=\"6\" ry=\"10\" fill=\"#7a4a18\"/><path d=\"M124 330L166 326\" fill=\"none\" stroke=\"#8a5520\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M122 344L168 340\" fill=\"none\" stroke=\"#8a5520\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M126 358L164 354\" fill=\"none\" stroke=\"#8a5520\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M236 326L272 330\" fill=\"none\" stroke=\"#6f4418\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M234 340L274 344\" fill=\"none\" stroke=\"#6f4418\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M232 354L270 358\" fill=\"none\" stroke=\"#6f4418\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M134 238Q160 231 186 238L186 260Q160 253 134 260Z\" fill=\"#a8663a\"/><path d=\"M138 244Q160 238 182 244\" fill=\"none\" stroke=\"#d99a5c\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M138 256Q160 250 182 256\" fill=\"none\" stroke=\"#7a4520\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "roti flatbread": "<path d=\"M200 62 C250 56 300 76 326 112 C352 148 358 186 354 216 C350 296 292 360 200 362 C110 364 48 302 46 212 C44 128 102 68 200 62 Z\" fill=\"#d9a45b\"/><path d=\"M200 62 C102 68 44 128 46 212 C46 256 62 300 94 332 C72 286 70 222 90 168 C112 108 152 76 200 62 Z\" fill=\"#f0c987\"/><path d=\"M354 216 C350 296 292 360 200 362 C158 363 118 350 88 328 C142 352 226 346 278 308 C326 272 348 246 354 216 Z\" fill=\"#b57c3a\"/><path d=\"M90 168 Q112 112 170 86 Q118 120 102 172 Z\" fill=\"#fbe6b4\"/><path d=\"M132 148 Q140 128 162 134 Q178 142 172 160 Q160 176 140 168 Q128 160 132 148 Z\" fill=\"#7a431d\"/><path d=\"M142 148 Q148 138 160 142 Q166 150 160 158 Q150 164 142 158 Z\" fill=\"#5a2e12\"/><path d=\"M258 186 Q268 170 288 176 Q300 188 292 204 Q278 214 262 206 Q252 198 258 186 Z\" fill=\"#7a431d\"/><path d=\"M266 188 Q272 178 284 182 Q290 190 286 198 Q278 204 268 198 Z\" fill=\"#5a2e12\"/><path d=\"M112 268 Q120 252 140 258 Q152 270 144 286 Q130 296 116 286 Q108 278 112 268 Z\" fill=\"#7a431d\"/><path d=\"M120 270 Q126 260 136 264 Q142 272 138 280 Q130 286 122 280 Z\" fill=\"#5a2e12\"/><path d=\"M208 296 Q216 282 234 288 Q244 300 236 314 Q222 322 210 312 Q204 304 208 296 Z\" fill=\"#7a431d\"/><path d=\"M216 298 Q222 290 230 294 Q236 302 232 308 Q224 314 218 306 Z\" fill=\"#5a2e12\"/><path d=\"M240 116 Q246 106 260 110 Q268 118 262 128 Q250 134 242 126 Z\" fill=\"#7a431d\"/><path d=\"M132 210 Q136 178 170 174 Q204 178 208 210 Q204 242 170 246 Q136 242 132 210 Z\" fill=\"#c08a45\"/><path d=\"M140 208 Q144 184 170 182 Q196 184 198 208 Q196 232 170 234 Q144 232 140 208 Z\" fill=\"#f7dba6\"/><path d=\"M152 196 Q158 188 170 188 Q164 198 154 202 Z\" fill=\"#fdeecb\"/><path d=\"M258 250 Q262 230 282 228 Q302 232 304 252 Q300 270 280 272 Q260 268 258 250 Z\" fill=\"#c08a45\"/><path d=\"M264 250 Q268 236 282 234 Q296 238 298 252 Q294 266 280 268 Q266 264 264 250 Z\" fill=\"#f7dba6\"/><path d=\"M228 160 Q232 148 244 148 Q256 152 256 162 Q252 172 240 172 Q230 168 228 160 Z\" fill=\"#c08a45\"/><path d=\"M234 160 Q236 152 244 152 Q252 156 252 162 Q248 168 240 168 Q234 166 234 160 Z\" fill=\"#f7dba6\"/><path d=\"M150 68 Q138 52 152 40 Q164 30 152 14\" fill=\"none\" stroke=\"#f5dfae\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M252 68 Q264 52 250 40 Q238 30 250 14\" fill=\"none\" stroke=\"#f5dfae\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    "toy": "<path d=\"M48 318 Q40 286 54 258 Q66 230 108 214 Q132 206 148 194 L170 140 Q178 120 202 118 L244 116 Q270 118 280 140 L304 196 Q334 204 350 224 Q364 248 360 288 Q358 312 344 326 Q342 352 316 362 Q288 372 262 352 Q248 340 244 326 L162 326 Q158 352 132 362 Q104 372 78 352 Q66 340 62 326 Q50 324 48 318 Z\" fill=\"#d94a35\"/><path d=\"M60 262 Q72 234 110 218 Q136 210 152 196 L174 142 Q182 124 204 122 L228 121 Q210 132 202 152 L184 202 Q156 216 128 228 Q94 242 80 272 Q72 292 70 314 Q58 292 60 262 Z\" fill=\"#f47c5c\"/><path d=\"M258 124 L280 140 L304 196 Q334 204 350 224 Q364 248 360 288 Q358 312 344 326 Q342 352 316 362 Q288 372 262 352 Q250 342 248 328 L268 328 Q274 348 296 354 Q320 356 332 338 Q340 320 342 296 Q346 262 334 240 Q322 220 298 212 L284 188 Q274 162 264 144 Z\" fill=\"#a02c20\"/><path d=\"M184 190 Q190 158 202 146 Q222 138 244 140 Q256 142 262 156 L276 192 Q244 200 212 200 Q194 200 184 190 Z\" fill=\"#2e4650\"/><path d=\"M208 148 Q220 144 230 146 L206 192 Q196 192 194 186 Z\" fill=\"#7fb0bd\"/><path d=\"M218 86H230V120H218Z\" fill=\"#e8b04a\"/><path d=\"M227 86H231V120H227Z\" fill=\"#a8731f\"/><ellipse cx=\"204\" cy=\"82\" rx=\"19\" ry=\"17\" fill=\"#e8b04a\"/><ellipse cx=\"204\" cy=\"82\" rx=\"8\" ry=\"7\" fill=\"#7a4a14\"/><path d=\"M188 80 Q190 68 204 66 Q196 72 194 82 Q192 90 186 88 Z\" fill=\"#f7d27a\"/><ellipse cx=\"244\" cy=\"82\" rx=\"19\" ry=\"17\" fill=\"#e8b04a\"/><ellipse cx=\"244\" cy=\"82\" rx=\"8\" ry=\"7\" fill=\"#7a4a14\"/><path d=\"M256 74 Q262 82 258 92 Q254 98 246 98 Q256 90 256 74 Z\" fill=\"#a8731f\"/><ellipse cx=\"292\" cy=\"324\" rx=\"44\" ry=\"44\" fill=\"#332a28\"/><path d=\"M292 280 Q260 288 252 318 Q250 336 262 350 Q256 322 274 300 Q282 288 292 280 Z\" fill=\"#5a4a44\"/><ellipse cx=\"292\" cy=\"324\" rx=\"22\" ry=\"22\" fill=\"#f2c14e\"/><ellipse cx=\"292\" cy=\"324\" rx=\"8\" ry=\"8\" fill=\"#8a5a1e\"/><ellipse cx=\"286\" cy=\"318\" rx=\"6\" ry=\"6\" fill=\"#f9dd8a\"/><ellipse cx=\"114\" cy=\"324\" rx=\"44\" ry=\"44\" fill=\"#332a28\"/><path d=\"M114 280 Q82 288 74 318 Q72 336 84 350 Q78 322 96 300 Q104 288 114 280 Z\" fill=\"#5a4a44\"/><ellipse cx=\"114\" cy=\"324\" rx=\"22\" ry=\"22\" fill=\"#f2c14e\"/><ellipse cx=\"114\" cy=\"324\" rx=\"8\" ry=\"8\" fill=\"#8a5a1e\"/><ellipse cx=\"108\" cy=\"318\" rx=\"6\" ry=\"6\" fill=\"#f9dd8a\"/><ellipse cx=\"70\" cy=\"262\" rx=\"12\" ry=\"14\" fill=\"#ffd966\"/><ellipse cx=\"68\" cy=\"260\" rx=\"6\" ry=\"7\" fill=\"#fff2b8\"/><path d=\"M200 232L206.5 249.1L224.7 250L210.5 261.4L215.3 279L200 269L184.7 279L189.5 261.4L175.3 250L193.5 249.1Z\" fill=\"#ffe6a8\"/><path d=\"M46 300 Q44 316 58 324 Q70 330 86 326 L86 312 Q68 316 58 308 Q52 300 52 292 Z\" fill=\"#ffe6a8\"/>"
+  }
+}

@@ -13,6 +13,7 @@ export async function openPaperFilm(json: string): Promise<Film> {
     throw new Error('This list has no "scenes".');
   }
   const sceneList = list as SceneList;
+  kit.B.useDrawings(sceneList);
 
   // 3. Look for mistakes. The film still plays if there are some.
   const problems = kit.findMistakes(sceneList);

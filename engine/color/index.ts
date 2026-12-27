@@ -1,5 +1,5 @@
 import {
-  addMissingPictures,
+  addPictures,
   loadFilmFonts,
   startColorKit,
   type KitFilm,
@@ -19,8 +19,9 @@ export async function openColorFilm(json: string, { voices = {} }: FilmOptions):
   // 2. Read the JSON.
   const list = readShotList(kit, json);
 
-  // 3. Get everything the film needs: pictures, fonts and voices.
-  await addMissingPictures(kit, list);
+  // 3. Get everything the film needs: its own drawings, pictures, fonts and voices.
+  kit.B.useDrawings(list);
+  await addPictures(kit, list);
   await loadFilmFonts(list);
   const clips = await readVoices(voices);
   const options = Object.keys(clips).length > 0 ? { clips } : {};

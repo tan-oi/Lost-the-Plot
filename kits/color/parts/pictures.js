@@ -169,6 +169,9 @@
     return [...out];
   };
   B.PICS = {};
+  // our own pictures are 32 wide. A drawing brings its own box, and a big one stands on the ground
+  const boxOf = ({ box, g, low }) =>
+    box ? `${box[0]} ${g ? low - box[2] * 0.96 : box[1]} ${box[2]} ${box[2]}` : "0 0 32 32";
   B.addPic = (name, p) => {
     const k = String(name)
       .toLowerCase()
@@ -191,10 +194,19 @@
         i.src =
           "data:image/svg+xml;charset=utf-8," +
           encodeURIComponent(
-            `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 32 32">${p.b}</svg>`,
+            `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="${boxOf(p)}">${p.b}</svg>`,
           );
       });
     }
+  };
+  // a drawing made for this film. The kit's own things (book, letter, moon) keep their own drawing
+  B.replacePic = (name, p) => {
+    const k = slug(name);
+    if (T[k] && !T[k].pic) return false;
+    delete B.PICS[k];
+    for (const q in lit) if (q.startsWith(k + ",")) delete lit[q];
+    B.addPic(name, p);
+    return true;
   };
   B.picsReady = () => Promise.all(Object.values(B.PICS).map((p) => p.ready));
   // lit like everything else: tinted by the place, shaded on the dark side, bright on the lit edge

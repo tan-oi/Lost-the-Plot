@@ -24,7 +24,18 @@
     state: "state",
   };
   const KEYS = {
-    film: ["title", "look", "mood", "cast", "shots", "notes", "captions", "forgot"],
+    film: [
+      "title",
+      "look",
+      "mood",
+      "cast",
+      "shots",
+      "notes",
+      "captions",
+      "forgot",
+      "draw",
+      "drawn",
+    ],
     shot: [
       "shot",
       "place",

@@ -19,7 +19,12 @@ export type PaperFilm = {
 };
 
 export type PaperKit = {
-  B: { PICTURES: object | null; readList(text: string): Partial<SceneList> | null };
+  B: {
+    PICTURES: object | null;
+    readList(text: string): Partial<SceneList> | null;
+    useDrawings(film: object): string[];
+    finishDrawings(film: object, shapes: Record<string, string>): object;
+  };
   direct(list: SceneList): FullList;
   findMistakes(list: SceneList): string[];
   makePaperFilm(list: FullList): PaperFilm;
@@ -47,6 +52,7 @@ export async function startPaperKit(): Promise<PaperKit> {
   ]);
   const page = globalThis as unknown as { __kits: { paper(): PaperKit } };
   const kit = page.__kits.paper();
-  kit.B.PICTURES = pictures;
+  // A copy, because the drawings of one film must not get into the next one.
+  kit.B.PICTURES = { ...pictures };
   return kit;
 }
