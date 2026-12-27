@@ -12,6 +12,8 @@
     blade: "dagger",
     knife: "kitchen-knife",
     map: "world-map",
+    paper: "page-facing-up",
+    toilet_paper: "toilet-roll",
     lamp: "light-bulb",
     lantern: "red-paper-lantern",
     car: "automobile",

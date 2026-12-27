@@ -1095,7 +1095,15 @@
                 ]
                   .filter((q) => q && (q[0] - px[i]) * dr > 0)
                   .map((q) => (q[0] - px[i]) * dr - q[1]),
-                end = Math.min(...stops),
+                // people who walk in front of them keep their own place
+                line = px.filter(
+                  (x, j) =>
+                    j !== i &&
+                    ["walk", "run"].includes(ppl[j].doing) &&
+                    (x - px[i]) * dr > 0 &&
+                    Math.abs(x - px[i]) < 900,
+                ).length,
+                end = Math.max(0, Math.min(...stops) - line * 230),
                 pace = B.pace(p) * 0.98 * (p.doing === "run" ? 0.8 : 1),
                 ta = D * 0.6;
               if (stops.length && pace * D * 0.5 > end) {
@@ -1324,8 +1332,11 @@
       sk = n && skyThing(n);
     let np = sk ? inWorld(cam, 960, 250, 0.3) : [960, gy - 330 + s(t * 2) * 8];
     if (giving) {
+      // the first one takes it, so it goes the other way: from right to left
+      const g0 = pr(t, D * 0.2, D * 0.2 + 2.1),
+        back2 = L.doing === "take" || (R.doing === "give" && L.doing !== "give");
       H = HAND(
-        pr(t, D * 0.2, D * 0.2 + 2.1),
+        back2 ? 1 - g0 : g0,
         xl + 34,
         chest(L, y, z, n, hs),
         xr - 34,

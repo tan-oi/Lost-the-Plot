@@ -22,7 +22,7 @@ Each one is "short name": { ... } with:
 - hairColour: black, brown, ginger, blonde, grey, white
 - extra: moustache, beard, long beard, stubble, glasses
 - wears: one of shirt, dress, suit, white coat, uniform, rags, robe, kurta, sari, armour, space suit
-  and, if they need it, one of hat, cap, soldier hat, turban, scarf, crown, helmet, hood, space helmet, mask: ["kurta", "turban"]
+  and, if they need it, one of hat, baseball cap, soldier hat, turban, scarf, crown, helmet, hood, space helmet, mask: ["kurta", "turban"]
 - top, bottom: the colour of the clothes: red, orange, yellow, green, teal, blue, navy, purple, pink, brown, khaki, cream, white, grey, black
 - size: tiny, small, big, giant. Only for somebody much smaller or bigger than people are
 
@@ -31,7 +31,7 @@ Every scene has "show" and "says". Only "words" needs no "says", because its lin
 
 - meet: one person, with things popping up next to them. For somebody new, or somebody who changed
   - who, face, doing
-  - things: 1 to 4 things that tell us who they are. "many": true fills the paper with them
+  - things: 1 to 4 things that tell us who they are. "many": true shows each of them twice
   - size: a red arrow as tall as they are, with one word: "huge", "tiny". Only when they said how big or small somebody is
   - map: a real country or big city they come from. A map flies in first and shows it
 - words: big words fill the paper. For the strongest feeling. Once or twice in a film
@@ -46,7 +46,7 @@ Every scene has "show" and "says". Only "words" needs no "says", because its lin
 - time: a long time passes. The days land around them, one by one. Only ONCE in a film
   - who, face, and place: the thing or building where they are, like "prison"
   - label: how long, or what happened, in big letters: "for years"
-  - things: what lands around them. "calendar" if you leave it out
+  - things: what lands around them, one kind of thing. Leave it out for calendars, the best choice
 - thing: one thing, very big. The clue, the gift, the idea
   - thing
   - ring: true draws a red pen circle around it. This is the thing that matters
@@ -73,6 +73,8 @@ Every scene has "show" and "says". Only "words" needs no "says", because its lin
 
 ## Things
 There are about 850 pictures. Name anything you can see in one or two plain words: "key", "ship", "letter", "money bag", "crown", "broken heart", "wolf", "castle", "train", "book". If there is no picture, the tool tells you.
+
+Never put the same thing in one scene more than twice. Only calendars can come up to 6 times.
 
 ## "says"
 Up to 110 letters. Put *stars* around the 1 to 4 words that matter most. They turn yellow.

@@ -500,10 +500,7 @@
      "name": "AOUDA"
     }
    ],
-   "burst": [
-    "rosette",
-    "sparkles"
-   ],
+   "burst": ["rosette", "sparkles", "rosette", "sparkles"],
    "say": [
     [
      0.3,
@@ -526,7 +523,7 @@
     ]
    ],
    "place": "house",
-   "days": "mantelpiece-clock",
+   "days": ["mantelpiece-clock", "mantelpiece-clock"],
    "words": "he's late",
    "who": {
     "who": "fogg",

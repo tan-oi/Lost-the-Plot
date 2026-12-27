@@ -66,7 +66,22 @@ function thingFor(name) {
   const close = B.closest(B.table("thing"), name, "thing");
   return close && close.how === "exact" && canDraw(close.key) ? close.key : null;
 }
-const thingsFor = (names) => listOf(names).map(thingFor).filter(Boolean);
+
+// The same small picture again and again looks cheap. Only calendars may come more often.
+const mostCopies = (picture) => (picture.includes("calendar") ? 6 : 2);
+const countOf = (item, list) => list.filter((other) => other === item).length;
+const withoutExtraCopies = (pictures) =>
+  pictures.filter((p, i) => countOf(p, pictures.slice(0, i)) < mostCopies(p));
+const thingsFor = (names) => withoutExtraCopies(listOf(names).map(thingFor).filter(Boolean));
+
+// Every thing as often as it may come, one after the other: key, ring, key, ring.
+function repeated(things) {
+  const different = [...new Set(things)];
+  const rounds = Math.max(0, ...different.map(mostCopies));
+  return Array.from({ length: rounds }, (_, round) =>
+    different.filter((thing) => round < mostCopies(thing)),
+  ).flat();
+}
 
 // ---- Paper colours: [paper, dots] ----
 
@@ -256,16 +271,12 @@ const NEXT_TO_BOAT = [
   [230, 1680, 250, 0.1],
 ];
 
+// Every thing gets one place. We never fill the places that are left with copies.
 function putThings(names, places, start, from) {
-  return places.map(([width, x, y, turn], i) => [
-    names[i % names.length],
-    width,
-    start + i * 0.14,
-    x,
-    y,
-    turn,
-    ...from,
-  ]);
+  return names.slice(0, places.length).map((name, i) => {
+    const [width, x, y, turn] = places[i];
+    return [name, width, start + i * 0.14, x, y, turn, ...from];
+  });
 }
 
 // ---- One function for each kind of scene ----
@@ -273,11 +284,12 @@ function putThings(names, places, start, from) {
 const DIRECT = {
   meet(scene, { cast, paper, nameOnce }) {
     const person = personFrom(scene, cast);
-    const things = thingsFor(scene.things).slice(0, 4);
+    const asked = thingsFor(scene.things).slice(0, 4);
+    const things = scene.many ? repeated(asked) : asked;
     const isClose =
       !person.doing && !scene.size && (isKid(cast, person.who) || person.face !== "calm");
     const x = things.length || scene.map || scene.size ? 560 : 960;
-    const places = scene.many ? RIGHT_SIDE.many : RIGHT_SIDE[things.length];
+    const places = RIGHT_SIDE[things.length] ?? RIGHT_SIDE.many;
     const map = scene.map && whereIs(scene.map) ? String(scene.map) : undefined;
     // On a map the place name is at the top, so the things go lower and stay small.
     const onMap = [
@@ -295,12 +307,7 @@ const DIRECT = {
       look: things.length && !map ? [0.7, -0.1] : [0.4, 0.05],
       size: scene.size ? String(scene.size).toUpperCase() : undefined,
       name: nameOnce(person.who),
-      things: things.length
-        ? putThings(things, map ? onMap.slice(0, scene.many ? 3 : things.length) : places, 1.2, [
-            x + 140,
-            540,
-          ])
-        : [],
+      things: things.length ? putThings(things, map ? onMap : places, 1.2, [x + 140, 540]) : [],
       least: map ? 6.2 : 0,
     };
   },
@@ -355,7 +362,7 @@ const DIRECT = {
       ...paper(960),
       people,
       mood: mood === "together" ? "still" : mood,
-      burst: mood !== "together" && things.length ? things : undefined,
+      burst: mood !== "together" && things.length ? repeated(things) : undefined,
       top: mood === "friends" ? "red-heart" : mood === "together" ? things[0] : undefined,
       mid: scene.label && !(mood === "together" && things[0]) ? noStars(scene.label) : undefined,
     };
@@ -367,7 +374,7 @@ const DIRECT = {
       lay: "time",
       ...paper(1330),
       place: thingFor(scene.place) ?? "house",
-      days: thingsFor(scene.things)[0] ?? "calendar",
+      days: repeated([thingsFor(scene.things)[0] ?? "calendar"]),
       words: label,
       ws: fit(label, 110, 740),
       lock: ["prison", "castle"].includes(thingFor(scene.place)) ? "chains" : undefined,
@@ -444,9 +451,7 @@ const DIRECT = {
           who: p.who,
           doing: p.doing === "row" ? "row" : "sit",
         })),
-        things: things.length
-          ? putThings(things, NEXT_TO_BOAT.slice(0, things.length), 1, [960, 450])
-          : [],
+        things: things.length ? putThings(things, NEXT_TO_BOAT, 1, [960, 450]) : [],
       };
     }
     return {
@@ -579,6 +584,17 @@ function findMistakes(list, story) {
     if (!thingFor(name))
       bad(`there is no picture of "${name}". Name something else that you can see`);
   }
+  function checkCopies(things) {
+    const pictures = listOf(things).map(thingFor);
+    for (const picture of new Set(pictures.filter(Boolean))) {
+      const count = countOf(picture, pictures);
+      const most = mostCopies(picture);
+      if (count <= most) continue;
+      bad(
+        `the same small picture, "${B.nice(picture)}", is there ${count} times. ${most} is the most. Take some out, or show other things from the words`,
+      );
+    }
+  }
   function checkPlace(name) {
     if (!whereIs(name))
       return bad(`"${name}" is not on our map. Use the country, or leave the map out`);
@@ -646,6 +662,7 @@ function findMistakes(list, story) {
     if (scene.shadow !== undefined && !personFrom(scene.shadow, cast).who) checkThing(scene.shadow);
 
     listOf(scene.things).forEach(checkThing);
+    checkCopies(scene.things);
     if (scene.thing !== undefined) checkThing(scene.thing);
     if (scene.place !== undefined) checkThing(scene.place);
     if (scene.from !== undefined) checkPlace(scene.from);

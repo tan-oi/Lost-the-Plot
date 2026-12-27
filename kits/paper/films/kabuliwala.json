@@ -382,10 +382,7 @@
      "z": 0.8
     }
    ],
-   "burst": [
-    "peanuts",
-    "chestnut"
-   ],
+   "burst": ["peanuts", "chestnut", "peanuts", "chestnut"],
    "top": "red-heart",
    "say": [
     [
@@ -430,9 +427,7 @@
      "z": 0.92
     }
    ],
-   "burst": [
-    "coin"
-   ],
+   "burst": ["coin", "coin"],
    "say": [
     [
      0.3,
@@ -456,7 +451,7 @@
    ],
    "place": "prison",
    "lock": "chains",
-   "days": "calendar",
+   "days": ["calendar", "calendar", "calendar", "calendar", "calendar", "calendar"],
    "words": "for years",
    "who": {
     "who": "rahmat",
