@@ -824,8 +824,11 @@
     }
   };
   const deep = (o) => ["underwater", "sky", "space", "inside_body"].includes(o.place.name); // nothing to stand on, so no water line either
+  // "set": the bedroom already has a bed. In a hospital or at home we bring one
   const bed = (o) =>
-    o.place.name === "hospital" || (o.place.name === "room" && o.place.kind === "home");
+    o.place.name === "bedroom"
+      ? "set"
+      : o.place.name === "hospital" || (o.place.name === "room" && o.place.kind === "home");
   // a fish on dry land lives in a bowl, unless it's told to swim. Then the water comes to it
   const leaps = (c) => c.kind === "fish" && !["stand", "sit", "sleep", "eat"].includes(c.doing),
     bowl = (c, x, y, z, t, o) => {
@@ -1109,10 +1112,11 @@
             }
             const sw = wet(p) ? (deep(o) ? -200 - (i % 2) * 60 : 64) : 0;
             if (sw > 0) splash(gx, lift + 10, zz, t + i, dr);
+            const inBed = p.doing === "lie_down" && bed(o) === "set";
             B.drawPerson(
               faceOf(p, u > 0.5),
-              gx,
-              gy + 24 + (i % 2) * 12 + sw,
+              inBed ? 800 : gx,
+              inBed ? 890 : gy + 24 + (i % 2) * 12 + sw,
               zz,
               go && p.doing === "run" ? t * 0.8 : t,
               {
@@ -1350,7 +1354,7 @@
               p.doing === "fall" ? t : t + i,
               {
                 air: deep(o),
-                bed: bed(o),
+                bed: !!bed(o),
                 up: 20 + 90 * u,
                 seed: i * 3 + 1,
                 look,
@@ -2809,6 +2813,7 @@
   B.readShot = (d, cast) => {
     const o = read(d, cast);
     if (d && typeof d === "object") {
+      o.weather = d.weather;
       o.from = d.from;
       o.to = d.to;
     }

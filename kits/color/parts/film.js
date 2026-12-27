@@ -3,6 +3,91 @@
   const B = root.B,
     { cl, pr, sm, fill } = B;
   const TR = 0.42; // half of a change of shot
+
+  // ---- rain, storm and snow, over any place outdoors
+  B.WEATHER = ["rain", "storm", "snow"];
+  const INDOORS = new Set(
+    (
+      "room home hospital kitchen school office workshop lab feast jail stage " +
+      "bedroom barn palace church train shop cave underwater space inside_body"
+    ).split(" "),
+  );
+  const chance = (n) => {
+    const v = Math.sin(n * 91.7 + 4.1) * 43758.5453;
+    return v - Math.floor(v);
+  };
+
+  function snow(g, t) {
+    g.fillStyle = "#FFFFFF";
+    for (let i = 0; i < 130; i++) {
+      const size = 0.5 + chance(i) * 0.9,
+        x = chance(i + 600) * 2000 + 40 * Math.sin(t * 0.9 + i) - 40,
+        y = ((chance(i + 300) * 1160 + t * 95 * size) % 1160) - 40;
+      g.globalAlpha = 0.55 + 0.4 * chance(i + 9);
+      g.beginPath();
+      g.arc(x, y, 5.5 * size, 0, 7);
+      g.fill();
+    }
+  }
+
+  function rain(g, t, isStorm) {
+    // the whole picture gets darker, and in a storm it flashes twice
+    const q = t % 4.3,
+      flash = isStorm
+        ? Math.max(0, 1 - Math.abs(q - 1.1) / 0.09, 0.7 - Math.abs(q - 1.34) / 0.16)
+        : 0;
+    g.globalCompositeOperation = "multiply";
+    g.fillStyle = isStorm ? "#6F78AD" : "#95A1CB";
+    g.fillRect(0, 0, B.W, B.H);
+    g.globalCompositeOperation = "source-over";
+    if (flash > 0) {
+      g.globalAlpha = 0.5 * flash;
+      g.fillStyle = "#EAF0FF";
+      g.fillRect(0, 0, B.W, B.H);
+    }
+    // small drops far away, big ones near
+    g.lineCap = "round";
+    g.strokeStyle = "#DCE8FF";
+    const lean = isStorm ? 0.34 : 0.16;
+    for (const [n, length, speed, width, alpha] of [
+      [isStorm ? 110 : 80, 46, 1500, 3, 0.35],
+      [isStorm ? 60 : 40, 84, 2100, 5, 0.55],
+    ]) {
+      g.globalAlpha = alpha;
+      g.lineWidth = width;
+      g.beginPath();
+      for (let i = 0; i < n; i++) {
+        const k = i + n,
+          y = ((chance(k) * 1300 + t * speed * (0.85 + 0.3 * chance(k + 7))) % 1300) - 110,
+          x = chance(k + 50) * 2500 - y * lean;
+        g.moveTo(x, y);
+        g.lineTo(x - length * lean, y + length);
+      }
+      g.stroke();
+    }
+    // rings where the drops hit the ground
+    g.lineWidth = 4;
+    for (let i = 0; i < 16; i++) {
+      const c = t * 1.9 + chance(i + 80),
+        u = c % 1,
+        m = Math.floor(c),
+        x = chance(i * 7 + m) * B.W,
+        y = 890 + chance(i * 5 + m + 3) * 170;
+      g.globalAlpha = 0.6 * (1 - u);
+      g.beginPath();
+      g.ellipse(x, y, 8 + 34 * u, 3 + 9 * u, 0, 0, 7);
+      g.stroke();
+    }
+  }
+
+  function drawWeather(kind, t) {
+    const g = B.g;
+    g.save();
+    g.globalAlpha = 1;
+    if (kind === "snow") snow(g, t);
+    else rain(g, t, kind === "storm");
+    g.restore();
+  }
   // how one shot gives way to the next. The name sits on the shot that's arriving.
   B.TRANSITIONS = { ring: TR, wipe: 0.34, fade: 0.55, cut: 0 };
   B.alias.transition = {
@@ -419,6 +504,7 @@
         const p = { name: "night_hills", kind: "home" };
         B.drawPlace(p, B.palette("night", 0, "night"), t, { x: 0, y: 0, z: 1 }, null);
       }
+      if (B.WEATHER.includes(o.weather) && !INDOORS.has(o.place.name)) drawWeather(o.weather, lt);
       if (o.showAt && lt > o.showAt && lt < o.showAt + 0.5) {
         const u = (lt - o.showAt) / 0.5;
         g.globalAlpha = 0.75 * (1 - u) * (1 - u);

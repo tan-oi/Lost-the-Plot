@@ -289,6 +289,16 @@
             hot: "fever, inside the body",
           },
         ],
+        [
+          "weather, only when they say so, in any outdoor place",
+          "weather",
+          () => Object.fromEntries(B.WEATHER.map((name) => [name, 1])),
+          {
+            rain: "getting wet, sad days",
+            storm: "heavy rain, dark, lightning",
+            snow: "falling snow",
+          },
+        ],
       ],
     ],
     [

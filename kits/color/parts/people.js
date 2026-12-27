@@ -2551,6 +2551,7 @@
         },
         behind:
           o.bed &&
+          o.bed !== "set" &&
           (() => {
             const wd = "#C9774A",
               wd2 = "#E89A5C",
@@ -2673,7 +2674,7 @@
       x,
       y,
       () => {
-        if (!o.noShadow && !R.wet && !R.air) {
+        if (!o.noShadow && !R.wet && !R.air && R.bed !== "set") {
           const w = R.flat ? 196 : p.doing === "ride" ? 150 : p.doing === "climb" ? 62 : 104,
             X = R.flat ? 0 : p.doing === "climb" ? 70 : 0;
           if (!o.mount)

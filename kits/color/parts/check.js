@@ -44,6 +44,7 @@
       "between",
       "transition",
       "camera",
+      "weather",
       "voice",
       "recap",
       "from",
@@ -297,6 +298,8 @@
       if (Array.isArray(d.time) && d.time.length > 2) bad("'time' takes one or two, not more");
       word("transition", d.transition);
       word("camera", d.camera);
+      if (d.weather !== undefined && !B.WEATHER.includes(d.weather))
+        bad(`'weather' can be rain, storm or snow, not ${show(d.weather)}`);
       const pe = d.people !== undefined ? d.people : d.person;
       if (typeof pe === "number") {
         if (pe < 0 || pe > 12) bad(`'people' can be up to 12, not ${pe}`);

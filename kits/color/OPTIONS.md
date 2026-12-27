@@ -195,6 +195,13 @@ time:
 - sunset: red and orange, endings
 - hot: fever, inside the body
 
+weather, only when they say so, in any outdoor place. "weather": "rain" goes on a shot
+
+weather:
+- rain: getting wet, sad days
+- storm: heavy rain, dark, lightning
+- snow: falling snow
+
 ## things
 sun, moon, brain, cup and thermometer have faces already. Any thing can: "face": "happy", or "none".
 
