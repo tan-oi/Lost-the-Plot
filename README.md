@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lost the Plot
 
-## Getting Started
+**Read a few pages. Say what you remember. Watch it as a short film.**
 
-First, run the development server:
+Lost the Plot helps you remember the books you read. After reading, you talk about the book for up to 60 seconds, in your own language. The app turns your words into a short animated clip. Each day of reading adds a clip, and together they become one movie of the whole book.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Made for the Sarvam Year-End Hackathon, track "Read More Books".
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You need [Node.js](https://nodejs.org) 22.13 or newer, and a Sarvam API key.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Get the code:
 
-## Learn More
+   ```bash
+   git clone https://github.com/tan-oi/Lost-the-Plot.git
+   cd Lost-the-Plot
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. Make a file named `.env.local` in the project folder, and put your key in it:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   SARVAM_API_KEY=your-key
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Start the app:
 
-## Deploy on Vercel
+   ```bash
+   npm run dev
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. Open [localhost:3000/books](http://localhost:3000/books), add a book, and talk about it.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+A new clip takes about 2 to 3 minutes and uses Sarvam credits. To see finished films without a key, open [localhost:3000/books?samples](http://localhost:3000/books?samples).
+
+## How it uses Sarvam
+
+| Sarvam product                        | What it does here                                               | Code                                               |
+| ------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------- |
+| Dictate                               | Turns your speech into text while you talk                      | [`voice/dictate.ts`](voice/dictate.ts)             |
+| Translate (Mayura)                    | Tells the film agent what your words mean in English            | [`voice/translate.ts`](voice/translate.ts)         |
+| Prism                                 | Picks the look: flat cartoon for stories, cut paper for facts   | [`mastra/choose-style.ts`](mastra/choose-style.ts) |
+| Token Factory (DeepSeek, `deepseekv4.1-flash-1214`) | Writes the film, and draws the special things in your story | [`mastra/film-agent.ts`](mastra/film-agent.ts), [`mastra/draw-thing.ts`](mastra/draw-thing.ts) |
+
+DeepSeek does not make a video. It writes a plan of the film, our code checks that plan, and our own engine draws it in your browser. The subtitles are your own words, in the language you spoke. The films have letters for English, Hindi, Marathi, Bengali, Punjabi, Gujarati, Odia, Tamil, Telugu, Kannada and Malayalam.
+
+## Credits
+
+Small pictures are [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT). All licences are in [`kits/color/CREDITS.md`](kits/color/CREDITS.md) and [`kits/paper/CREDITS.md`](kits/paper/CREDITS.md).
