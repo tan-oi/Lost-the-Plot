@@ -1,5 +1,6 @@
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
+import { nothingBefore, type Before } from "@/books/before";
 import type { KitName } from "@/engine";
 import { findForeignWords, findWrongNames, findWrongWords } from "./check-words";
 import { startKit, type ColorKit, type PaperKit } from "./kits";
@@ -14,7 +15,10 @@ const anyFilm = {
   mood: z.string(),
   cast: z.record(z.string(), z.looseObject({})).optional(),
   forgot: z.array(z.string()).optional(),
-  notes: z.looseObject({}).optional(),
+  // The open questions of earlier days that today's story answers.
+  answered: z.array(z.string()).optional(),
+  // "story" is the whole story so far. The film of the next day needs it.
+  notes: z.looseObject({ story: z.string().optional() }).optional(),
 };
 const filmShapes = {
   color: z.looseObject({
@@ -45,6 +49,7 @@ export type Try = { film: FilmJson; mistakes: string[] };
 export const filmContext = z.object({
   story: z.custom<Story>(),
   kit: z.custom<KitName>(),
+  before: z.custom<Before>(),
   // Runs for every film the agent tries, so makeFilm can take the best one at the end.
   onTry: z.custom<(film: Try) => void>(),
 });
@@ -57,7 +62,11 @@ const makeCheckFilm = (kit: KitName) =>
     inputSchema: z.object({ film: filmShapes[kit] }),
     requestContextSchema: filmContext,
     execute: async ({ film }, { requestContext }) => {
-      const mistakes = findMistakes(film, requestContext.get("story"));
+      const mistakes = findMistakes(
+        film,
+        requestContext.get("story"),
+        requestContext.get("before"),
+      );
       requestContext.get("onTry")({ film, mistakes });
       return mistakes.length > 0 ? { mistakes } : { mistakes, message: "The film is good." };
     },
@@ -77,14 +86,26 @@ export function readFilm(kit: KitName, text: string): FilmJson | null {
 /** What the person said, and the same in English. The English is empty if there is none. */
 export type Story = { words: string; meaning: string };
 
-export function findMistakes(film: FilmJson, story: Story) {
+export function findMistakes(film: FilmJson, story: Story, before = nothingBefore) {
   const { subtitles, names, others } = textsOf(film);
   return [
     ...findWrongWords(subtitles, story.words),
     ...findWrongNames(names, story.words),
     ...findForeignWords(others, story.words),
+    ...findWrongAnswers(film, before),
     ...("scenes" in film ? checkPaper(film as PaperFilm, story) : checkColor(film as ColorFilm)),
   ];
+}
+
+/** The question must be the same as before, or it stays open forever. */
+function findWrongAnswers({ answered = [] }: FilmJson, { questions }: Before) {
+  const isOpen = (answer: string) =>
+    questions.some((question) => question.trim().toLowerCase() === answer.trim().toLowerCase());
+  const choice =
+    questions.length > 0 ? `Copy one of these: ${questions.join(" | ")}` : "Leave it out";
+  return answered
+    .filter((answer) => !isOpen(answer))
+    .map((answer) => `"answered": "${answer}" is not an open question. ${choice}`);
 }
 
 // ---- Every text that people can read in the film ----

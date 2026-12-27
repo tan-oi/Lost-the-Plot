@@ -1,4 +1,5 @@
 import { openFilm, type Film, type KitName } from "@/engine";
+import { whatHappenedIn, type Before } from "./before";
 import type { Book, Clip } from "./book";
 import { joinFilms } from "./movie";
 import { loadPicture } from "./pictures";
@@ -10,9 +11,11 @@ const pictureHeight = 360;
 
 const openFilms = new Map<string, Promise<Film>>();
 
-/** Words → our server writes the film → we open it and take a picture of it. */
-export async function makeClip(words: string, style: KitName): Promise<Clip> {
-  const list = await askForFilm(words, style);
+export type ClipOrder = { words: string; style: KitName; earlier: Clip[] };
+
+/** Words and the days before → our server writes the film → we open it and take a picture of it. */
+export async function makeClip({ words, style, earlier }: ClipOrder): Promise<Clip> {
+  const list = await askForFilm(words, style, whatHappenedIn(earlier, style));
   const id = crypto.randomUUID();
   const film = await remember(id, () => openFilm(style, list));
   const picture = takePicture(film);
@@ -20,11 +23,11 @@ export async function makeClip(words: string, style: KitName): Promise<Clip> {
   return { id, words, film: list, picture };
 }
 
-async function askForFilm(words: string, style: KitName): Promise<object> {
+async function askForFilm(words: string, style: KitName, before: Before): Promise<object> {
   const response = await fetch("/api/film", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: words, kit: style }),
+    body: JSON.stringify({ text: words, kit: style, before }),
   });
   const answer = await response.json();
   if (!response.ok) throw new Error(answer.problem);

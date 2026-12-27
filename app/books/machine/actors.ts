@@ -1,6 +1,6 @@
 import { fromCallback, fromPromise } from "xstate";
-import type { Book, Clip } from "@/books/book";
-import { makeClip, openClip, openMovie } from "@/books/clip-films";
+import type { Book } from "@/books/book";
+import { makeClip, openClip, openMovie, type ClipOrder } from "@/books/clip-films";
 import { loadPictures } from "@/books/pictures";
 import { loadBooks } from "@/books/storage";
 import { saveMp4, toBuffer, type Film } from "@/engine";
@@ -77,11 +77,7 @@ function explain(error: unknown) {
   return "The mic did not start. Try again, or type instead.";
 }
 
-export type MakerInput = { words: string; style: Book["style"] };
-
-export const clipMaker = fromPromise<Clip, MakerInput>(({ input }) =>
-  makeClip(input.words, input.style),
-);
+export const clipMaker = fromPromise(({ input }: { input: ClipOrder }) => makeClip(input));
 
 /**
  * The last film of a book. It moves behind the page of that book.

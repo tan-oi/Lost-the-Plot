@@ -33,6 +33,7 @@
       "notes",
       "captions",
       "forgot",
+      "answered",
       "draw",
       "drawn",
     ],

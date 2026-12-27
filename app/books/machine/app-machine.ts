@@ -191,8 +191,8 @@ export const appMachine = setup({
     makeClip: sendTo(
       ({ context }) => context.days[context.bookId!],
       ({ context }): DayEvent => {
-        const { next, style } = openBook(context);
-        return { type: "MAKE", words: next!.words, style };
+        const { next, style, clips } = openBook(context);
+        return { type: "MAKE", words: next!.words, style, earlier: clips };
       },
     ),
 

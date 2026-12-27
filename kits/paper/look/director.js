@@ -611,7 +611,11 @@ function findMistakes(list, story) {
   }
 
   for (const key of Object.keys(list)) {
-    if (!["title", "mood", "cast", "scenes", "forgot", "notes", "draw", "drawn"].includes(key))
+    if (
+      !["title", "mood", "cast", "scenes", "forgot", "answered", "notes", "draw", "drawn"].includes(
+        key,
+      )
+    )
       bad(`no setting called "${key}"`);
   }
   if (!list.title) bad('the film needs a "title"');

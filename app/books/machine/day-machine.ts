@@ -1,6 +1,7 @@
 import { sendParent, setup, type SnapshotFrom } from "xstate";
 import type { Clip, NextDay } from "@/books/book";
-import { clipMaker, type MakerInput } from "./actors";
+import type { ClipOrder } from "@/books/clip-films";
+import { clipMaker } from "./actors";
 
 // Today's clip of one book. Every book has its own machine, and it keeps going on every screen.
 // It only knows how the clip is going. The words and the clip are in the book, because we save those.
@@ -8,7 +9,7 @@ import { clipMaker, type MakerInput } from "./actors";
 type Context = { bookId: string; saved: NextDay | null };
 
 export type DayEvent =
-  | ({ type: "MAKE" } & MakerInput)
+  | ({ type: "MAKE" } & ClipOrder)
   /** Forget the words, and ask again. */
   | { type: "START_OVER" }
   /** They watched the clip, so the next day starts. */
@@ -43,7 +44,7 @@ export const dayMachine = setup({
     processing: {
       invoke: {
         src: "clipMaker",
-        input: ({ event }) => event as MakerInput,
+        input: ({ event }) => event as ClipOrder,
         onDone: {
           target: "ready",
           actions: sendParent(({ context, event }): DayNews => ({

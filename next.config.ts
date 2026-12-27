@@ -9,7 +9,12 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["ws", "sarvamai", "@mastra/core"],
   // The film agent reads these files on the server, so they must be there after a deploy too.
   outputFileTracingIncludes: {
-    "/api/film": ["./kits/*/*.md", "./public/engine/*.js", "./public/engine/*.json"],
+    "/api/film": [
+      "./kits/*/*.md",
+      "./mastra/*.md",
+      "./public/engine/*.js",
+      "./public/engine/*.json",
+    ],
   },
   cacheComponents: true,
   partialPrefetching: true,

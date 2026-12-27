@@ -60,6 +60,9 @@ export const changeStyle = (book: Book): Book => ({
   style: book.style === "color" ? "paper" : "color",
 });
 
+/** Every clip keeps the look it was made in, also when the book gets another one. */
+export const styleOf = ({ film }: Clip): KitName => ("scenes" in film ? "paper" : "color");
+
 /** The film of today is ready, but nobody has seen it yet. */
 export const addNextClip = (book: Book, clip: Clip): Book => ({
   ...book,

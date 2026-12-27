@@ -1,7 +1,9 @@
+import { nothingBefore } from "@/books/before";
+import { beforeShape } from "@/mastra/before";
 import { makeFilm } from "@/mastra/film-agent";
 import { isEnglish, translate } from "@/voice/translate";
 
-// In:  { "text": "what the person said", "kit": "color" or "paper" }
+// In:  { "text": "what the person said", "kit": "color" or "paper", "before": the days before }
 // Out: { "film": the JSON for the engine }, or { "problem": "what went wrong" }
 
 const longestText = 4000;
@@ -22,10 +24,15 @@ export async function POST(request: Request) {
     return Response.json({ problem: "We don't have this style." }, { status: 400 });
   }
 
+  const before = beforeShape.safeParse(body.before ?? nothingBefore);
+  if (!before.success) {
+    return Response.json({ problem: "We can't read the days before." }, { status: 400 });
+  }
+
   try {
     // The words go on exactly as they are. The English only helps the agent to understand them.
     const story = { words: text, meaning: await explain(text) };
-    return Response.json({ film: await makeFilm(story, kit) });
+    return Response.json({ film: await makeFilm(story, kit, before.data) });
   } catch (error) {
     console.error("Film:", error);
     return Response.json(
