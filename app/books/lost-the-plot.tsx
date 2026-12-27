@@ -1,0 +1,80 @@
+"use client";
+
+import { useEffect } from "react";
+import { saveBooks } from "@/books/storage";
+import { Ink } from "./ink/ink";
+import { isSampleShelf } from "./machine/actors";
+import { App } from "./machine/app-context";
+import { AddBook } from "./screens/add-book";
+import { BookPage } from "./screens/book-page";
+import { Clips } from "./screens/clips";
+import { Home } from "./screens/home";
+import { Library } from "./screens/library";
+import { MoviePage } from "./screens/movie-page";
+import { Today } from "./screens/today";
+import { ShelfStuck } from "./screens/shelf-stuck";
+import { Watch } from "./screens/watch";
+
+export function LostThePlot() {
+  return (
+    <App.Provider>
+      <main className="fixed inset-0 isolate overflow-hidden overscroll-none bg-paper select-none [-webkit-tap-highlight-color:transparent]">
+        <CurrentScreen />
+        <Ink />
+      </main>
+      <KeepBooks />
+      <Keys />
+    </App.Provider>
+  );
+}
+
+const screens = {
+  loading: () => null,
+  shelfStuck: ShelfStuck,
+  home: Home,
+  library: Library,
+  adding: AddBook,
+  book: BookPage,
+  today: Today,
+  clips: Clips,
+  movie: MoviePage,
+  watching: Watch,
+};
+type ScreenName = keyof typeof screens;
+
+function CurrentScreen() {
+  const name = App.useSelector(({ value }) =>
+    typeof value === "string" ? value : Object.keys(value)[0],
+  );
+  const CurrentOne = screens[name as ScreenName];
+  return <CurrentOne />;
+}
+
+/** Saves the books in this browser each time they change. */
+function KeepBooks() {
+  const books = App.useSelector(({ context }) => context.books);
+  const isOpen = App.useSelector(
+    (state) => !state.matches("loading") && !state.matches("shelfStuck"),
+  );
+
+  useEffect(() => {
+    if (isOpen && !isSampleShelf()) void saveBooks(books);
+  }, [books, isOpen]);
+  return null;
+}
+
+/** Escape goes back, and the arrows turn to the next book. */
+function Keys() {
+  const app = App.useActorRef();
+
+  useEffect(() => {
+    function press({ key }: KeyboardEvent) {
+      if (key === "Escape") app.send({ type: "BACK" });
+      if (key === "ArrowLeft") app.send({ type: "TURN", by: -1 });
+      if (key === "ArrowRight") app.send({ type: "TURN", by: 1 });
+    }
+    addEventListener("keydown", press);
+    return () => removeEventListener("keydown", press);
+  }, [app]);
+  return null;
+}
