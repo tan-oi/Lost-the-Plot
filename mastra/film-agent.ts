@@ -10,6 +10,9 @@ import { checkFilm, filmContext, findMistakes, readFilm, type Try } from "./chec
 // Every kit has its own rules (kits/<kit>/prompt.md) and its own menu (OPTIONS.md).
 
 const mostTries = 3;
+// Thinking counts as output, and this model thinks a lot. So it needs much more room than the film itself.
+const thinking = { sarvam: { reasoningEffort: "high" } };
+const longestAnswer = 60_000; // tokens. Our longest sample film is roughly 2000.
 
 // 1. The agent: its model, its rules and its tool.
 export const filmAgent = new Agent({
@@ -35,27 +38,40 @@ function writeInstructions(kit: KitName, story: string) {
 // 2. Use it: story and kit in, film out.
 export async function makeFilm(story: string, kit: KitName) {
   const tries: Try[] = [];
-  const requestContext = new RequestContext<z.infer<typeof filmContext>>();
+  const requestContext: FilmContext = new RequestContext();
   requestContext.set("story", story);
   requestContext.set("kit", kit);
   requestContext.set("onTry", (film) => tries.push(film));
 
-  const answer = await filmAgent.generate("Make the film.", {
-    requestContext,
-    maxSteps: mostTries,
-    toolChoice: "required",
-    modelSettings: { maxOutputTokens: 32000 },
-    // The last film has no mistakes, so there is nothing more to do.
-    stopWhen: () => tries.at(-1)?.mistakes.length === 0,
+  const text = await askAgent(requestContext, tries).catch((error) => {
+    // A later try can break. An earlier film is still good.
+    if (tries.length === 0) throw error;
+    console.warn("Film agent, stopped early:", error);
+    return "";
   });
 
   // It wrote the film as text and did not use the tool. Take it from there.
-  const written = readFilm(kit, answer.text);
+  const written = readFilm(kit, text);
   if (written) tries.push({ film: written, mistakes: findMistakes(kit, written, story) });
 
   // Take the film with the fewest mistakes. A small one is fine, the kit then draws the closest thing.
   const best = tries.sort((a, b) => a.mistakes.length - b.mistakes.length)[0];
-  if (!best) throw new Error(`The agent made no film. It said: ${answer.text.slice(0, 300)}`);
+  if (!best) throw new Error(`The agent made no film. It said: ${text.slice(0, 300)}`);
   if (best.mistakes.length > 0) console.warn("Film agent, still wrong:", best.mistakes);
   return best.film;
+}
+
+type FilmContext = RequestContext<z.infer<typeof filmContext>>;
+
+async function askAgent(requestContext: FilmContext, tries: Try[]) {
+  const answer = await filmAgent.generate("Make the film.", {
+    requestContext,
+    maxSteps: mostTries,
+    toolChoice: "required",
+    modelSettings: { maxOutputTokens: longestAnswer },
+    providerOptions: thinking,
+    // The last film has no mistakes, so there is nothing more to do.
+    stopWhen: () => tries.at(-1)?.mistakes.length === 0,
+  });
+  return answer.text;
 }
