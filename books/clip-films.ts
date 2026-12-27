@@ -1,6 +1,7 @@
 import { finishDrawings, openFilm, type Film, type KitName, type Shapes } from "@/engine";
 import { whatHappenedIn, type Before } from "./before";
-import type { Book, Clip } from "./book";
+import { styleOf, type Book, type BookInfo, type Clip } from "./book";
+import { chooseLook } from "./choose-look";
 import { drawThings, type DrawingNews, type Thing } from "./draw-things";
 import { joinFilms } from "./movie";
 import { loadPicture } from "./pictures";
@@ -14,10 +15,13 @@ const openFilms = new Map<string, Promise<Film>>();
 
 export type ClipOrder = {
   words: string;
-  style: KitName;
+  /** Day one has no look yet. Then Sarvam picks one. */
+  style: KitName | null;
+  info?: BookInfo;
   earlier: Clip[];
   /** The drawings we already have. */
   drawings: Shapes;
+  onStyle: (style: KitName) => void;
   onDrawing: (news: DrawingNews) => void;
 };
 
@@ -25,7 +29,11 @@ export type ClipOrder = {
  * Words and the days before → our server writes the film → every special thing gets its drawing
  * → we open the film and take a picture of it.
  */
-export async function makeClip({ words, style, earlier, drawings, onDrawing }: ClipOrder) {
+export async function makeClip(order: ClipOrder) {
+  const { words, earlier, drawings, onDrawing } = order;
+  const style = order.style ?? (await chooseLook(words, order.info));
+  if (!order.style) order.onStyle(style);
+
   const { film: plan, toDraw } = await askForFilm(words, style, whatHappenedIn(earlier, style));
   const list = await finishDrawings(style, plan, await drawThings(toDraw, drawings, onDrawing));
   const id = crypto.randomUUID();
@@ -48,13 +56,12 @@ async function askForFilm(words: string, style: KitName, before: Before): Promis
   return answer;
 }
 
-export const openClip = (clip: Clip, style: KitName) =>
-  remember(clip.id, () => openFilm(style, clip.film));
+export const openClip = (clip: Clip) => remember(clip.id, () => openFilm(styleOf(clip), clip.film));
 
 /** Opens the days one by one, so the page stays smooth. */
 export async function openMovie(book: Book) {
   const films: Film[] = [];
-  for (const clip of book.clips) films.push(await openClip(clip, book.style));
+  for (const clip of book.clips) films.push(await openClip(clip));
   return joinFilms(book.title, films);
 }
 

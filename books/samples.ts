@@ -32,11 +32,13 @@ export function makeSampleBooks(): Book[] {
     makeSampleBook(),
     {
       ...newBook("Kabuliwala", "Rabindranath Tagore"),
+      style: "color",
       colour: "#7a3b2a",
       clips: [makeClip("color-kabuliwala", colorKabuliwala)],
     },
     {
       ...newBook("Why We Sleep", "Matthew Walker"),
+      style: "color",
       colour: "#2f2f66",
       clips: [makeClip("color-why-we-sleep", whyWeSleep)],
     },
@@ -56,6 +58,7 @@ export function makeSampleBooks(): Book[] {
     },
     {
       ...newBook("Eighty Days", "Jules Verne"),
+      style: "color",
       colour: "#22646b",
       isFinished: true,
       clips: [makeClip("color-80-days", colorEightyDays)],

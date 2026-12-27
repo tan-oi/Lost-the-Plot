@@ -110,15 +110,13 @@ export const clipMaker = fromPromise(({ input }: { input: ClipOrder }) => makeCl
 export const roomOpener = fromPromise<Film | null, { book: Book }>(async ({ input }) => {
   const clip = input.book.clips.at(-1);
   await wait(pageMoves);
-  return clip ? openClip(clip, input.book.style) : null;
+  return clip ? openClip(clip) : null;
 });
 
 export const filmOpener = fromPromise<OpenedFilm, { book: Book; showing: Showing }>(
   async ({ input: { book, showing } }) => {
     const film =
-      showing.kind === "movie"
-        ? await openMovie(book)
-        : await openClip(book.clips[showing.index], book.style);
+      showing.kind === "movie" ? await openMovie(book) : await openClip(book.clips[showing.index]);
     return { film, music: await toBuffer(film) };
   },
 );

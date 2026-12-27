@@ -37,18 +37,18 @@ function Ask({ book }: { book: Book }) {
       orb={{ label: "Start talking", onPress: talk }}
     >
       <Pill onClick={talk}>Start talking</Pill>
-      <div>
-        <LinkButton onClick={() => app.send({ type: "TYPE" })}>Type instead</LinkButton>
-        <LookButton book={book} />
-      </div>
+      <LinkButton onClick={() => app.send({ type: "TYPE" })}>Type instead</LinkButton>
     </OrbScreen>
   );
 }
 
-/** Changes the look of the films. Only before the first clip, because then the book keeps its look. */
+/**
+ * Sarvam picks the look on day one. If that film fails, they can try the other look.
+ * After the first clip there is no button, because one book has one look.
+ */
 function LookButton({ book }: { book: Book }) {
   const app = App.useActorRef();
-  if (book.clips.length > 0) return null;
+  if (!book.style || book.clips.length > 0) return null;
   return (
     <LinkButton onClick={() => app.send({ type: "CHANGE_STYLE" })}>
       Look: {book.style === "color" ? "flat" : "cut paper"}

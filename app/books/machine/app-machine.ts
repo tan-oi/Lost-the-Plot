@@ -205,9 +205,9 @@ export const appMachine = setup({
     makeClip: sendTo(
       ({ context }) => context.days[context.bookId!],
       ({ context }): DayEvent => {
-        const { next, style, clips } = openBook(context);
+        const { next, style, info, clips } = openBook(context);
         const drawings = drawingsIn(context.books);
-        return { type: "MAKE", words: next!.words, style, earlier: clips, drawings };
+        return { type: "MAKE", words: next!.words, style, info, earlier: clips, drawings };
       },
     ),
 
@@ -245,6 +245,12 @@ export const appMachine = setup({
       actions: assign({
         books: ({ context, event }) =>
           changeBook(context.books, event.bookId, (book) => addNextClip(book, event.clip)),
+      }),
+    },
+    STYLE_CHOSEN: {
+      actions: assign({
+        books: ({ context, event }) =>
+          changeBook(context.books, event.bookId, (book) => ({ ...book, style: event.style })),
       }),
     },
     LOOKED_UP: {
@@ -371,7 +377,9 @@ export const appMachine = setup({
           on: {
             TALK: "talking",
             TYPE: "typing",
-            CHANGE_STYLE: { actions: { type: "changeOpenBook", params: () => changeStyle } },
+            CHANGE_STYLE: {
+              actions: { type: "changeOpenBook", params: () => changeStyle },
+            },
             TRY_AGAIN: { actions: "makeClip" },
             START_OVER: {
               actions: [

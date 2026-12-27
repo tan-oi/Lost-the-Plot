@@ -2,6 +2,7 @@ import { assign, sendParent, setup, type SnapshotFrom } from "xstate";
 import type { Clip, NextDay } from "@/books/book";
 import type { ClipOrder } from "@/books/clip-films";
 import type { DrawingNews } from "@/books/draw-things";
+import type { KitName } from "@/engine";
 import { clipMaker } from "./actors";
 
 // Today's clip of one book. Every book has its own machine, and it keeps going on every screen.
@@ -13,7 +14,9 @@ type Context = Input & { drawing: DrawingNews };
 const noDrawings: DrawingNews = { ready: {}, waiting: [] };
 
 export type DayEvent =
-  | ({ type: "MAKE" } & Omit<ClipOrder, "onDrawing">)
+  | ({ type: "MAKE" } & Omit<ClipOrder, "onStyle" | "onDrawing">)
+  /** The film has a look now. On day one, Sarvam just picked it. */
+  | { type: "STYLE"; style: KitName }
   /** A drawing for the film started, or is ready. */
   | { type: "DRAWING"; news: DrawingNews }
   /** Forget the words, and ask again. */
@@ -22,7 +25,9 @@ export type DayEvent =
   | { type: "WATCHED" };
 
 /** What the day tells the app. */
-export type DayNews = { type: "CLIP_MADE"; bookId: string; clip: Clip };
+export type DayNews =
+  | { type: "STYLE_CHOSEN"; bookId: string; style: KitName }
+  | { type: "CLIP_MADE"; bookId: string; clip: Clip };
 
 export const dayMachine = setup({
   types: { context: {} as Context, input: {} as Input, events: {} as DayEvent },
@@ -50,12 +55,21 @@ export const dayMachine = setup({
     processing: {
       entry: assign({ drawing: noDrawings }),
       on: {
+        // The book saves it right away, so it is also there if the film fails.
+        STYLE: {
+          actions: sendParent(({ context, event }): DayNews => ({
+            type: "STYLE_CHOSEN",
+            bookId: context.bookId,
+            style: event.style,
+          })),
+        },
         DRAWING: { actions: assign({ drawing: ({ event }) => event.news }) },
       },
       invoke: {
         src: "clipMaker",
         input: ({ event, self }) => ({
           ...(event as Extract<DayEvent, { type: "MAKE" }>),
+          onStyle: (style: KitName) => self.send({ type: "STYLE", style }),
           onDrawing: (news: DrawingNews) => self.send({ type: "DRAWING", news }),
         }),
         onDone: {

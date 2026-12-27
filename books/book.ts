@@ -22,8 +22,8 @@ export type Book = {
   author: string;
   /** The colour of the cover and the spine. It comes from the first clip. */
   colour: string;
-  /** The look of the films. Picked on day one, then the book keeps it. */
-  style: KitName;
+  /** The look of the next films. Sarvam picks it on day one. Until then there is none. */
+  style: KitName | null;
   /** What Open Library knows about it. It is missing while we still look. */
   info?: BookInfo;
   isFinished: boolean;
@@ -46,7 +46,7 @@ export function newBook(title: string, author: string): Book {
     title,
     author,
     colour: inkColour,
-    style: "color",
+    style: null,
     isFinished: false,
     hasMovie: false,
     clips: [],
