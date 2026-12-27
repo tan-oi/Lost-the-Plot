@@ -5,6 +5,7 @@ import {
   beingRead,
   changeBook,
   changeStyle,
+  drawingsIn,
   finish,
   forgetWords,
   keepNextClip,
@@ -192,7 +193,8 @@ export const appMachine = setup({
       ({ context }) => context.days[context.bookId!],
       ({ context }): DayEvent => {
         const { next, style, clips } = openBook(context);
-        return { type: "MAKE", words: next!.words, style, earlier: clips };
+        const drawings = drawingsIn(context.books);
+        return { type: "MAKE", words: next!.words, style, earlier: clips, drawings };
       },
     ),
 

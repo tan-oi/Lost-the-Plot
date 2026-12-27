@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
       "./public/engine/*.js",
       "./public/engine/*.json",
     ],
+    "/api/drawing": ["./mastra/drawing.md", "./public/engine/color*"],
   },
   cacheComponents: true,
   partialPrefetching: true,

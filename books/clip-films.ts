@@ -1,6 +1,7 @@
-import { openFilm, type Film, type KitName } from "@/engine";
+import { finishDrawings, openFilm, type Film, type KitName, type Shapes } from "@/engine";
 import { whatHappenedIn, type Before } from "./before";
 import type { Book, Clip } from "./book";
+import { drawThings, type DrawingNews, type Thing } from "./draw-things";
 import { joinFilms } from "./movie";
 import { loadPicture } from "./pictures";
 
@@ -11,19 +12,32 @@ const pictureHeight = 360;
 
 const openFilms = new Map<string, Promise<Film>>();
 
-export type ClipOrder = { words: string; style: KitName; earlier: Clip[] };
+export type ClipOrder = {
+  words: string;
+  style: KitName;
+  earlier: Clip[];
+  /** The drawings we already have. */
+  drawings: Shapes;
+  onDrawing: (news: DrawingNews) => void;
+};
 
-/** Words and the days before → our server writes the film → we open it and take a picture of it. */
-export async function makeClip({ words, style, earlier }: ClipOrder): Promise<Clip> {
-  const list = await askForFilm(words, style, whatHappenedIn(earlier, style));
+/**
+ * Words and the days before → our server writes the film → every special thing gets its drawing
+ * → we open the film and take a picture of it.
+ */
+export async function makeClip({ words, style, earlier, drawings, onDrawing }: ClipOrder) {
+  const { film: plan, toDraw } = await askForFilm(words, style, whatHappenedIn(earlier, style));
+  const list = await finishDrawings(style, plan, await drawThings(toDraw, drawings, onDrawing));
   const id = crypto.randomUUID();
   const film = await remember(id, () => openFilm(style, list));
   const picture = takePicture(film);
   await loadPicture(picture);
-  return { id, words, film: list, picture };
+  return { id, words, film: list, picture } satisfies Clip;
 }
 
-async function askForFilm(words: string, style: KitName, before: Before): Promise<object> {
+type Plan = { film: object; toDraw: Thing[] };
+
+async function askForFilm(words: string, style: KitName, before: Before): Promise<Plan> {
   const response = await fetch("/api/film", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -31,7 +45,7 @@ async function askForFilm(words: string, style: KitName, before: Before): Promis
   });
   const answer = await response.json();
   if (!response.ok) throw new Error(answer.problem);
-  return answer.film;
+  return answer;
 }
 
 export const openClip = (clip: Clip, style: KitName) =>

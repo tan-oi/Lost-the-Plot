@@ -17,6 +17,8 @@ const anyFilm = {
   forgot: z.array(z.string()).optional(),
   // The open questions of earlier days that today's story answers.
   answered: z.array(z.string()).optional(),
+  // What we draw just for this film: { "sack of dry fruits": "peanuts" }. The second one is the sticker.
+  draw: z.record(z.string(), z.string()).optional(),
   // "story" is the whole story so far. The film of the next day needs it.
   notes: z.looseObject({ story: z.string().optional() }).optional(),
 };
@@ -93,6 +95,7 @@ export function findMistakes(film: FilmJson, story: Story, before = nothingBefor
     ...findWrongNames(names, story.words),
     ...findForeignWords(others, story.words),
     ...findWrongAnswers(film, before),
+    ...findLostDrawings(film, before),
     ...("scenes" in film ? checkPaper(film as PaperFilm, story) : checkColor(film as ColorFilm)),
   ];
 }
@@ -106,6 +109,15 @@ function findWrongAnswers({ answered = [] }: FilmJson, { questions }: Before) {
   return answered
     .filter((answer) => !isOpen(answer))
     .map((answer) => `"answered": "${answer}" is not an open question. ${choice}`);
+}
+
+/** We have a drawing of it from an earlier day. Without "draw", the film would use a sticker. */
+function findLostDrawings(film: FilmJson, { drawn }: Before) {
+  const { B } = startKit<ColorKit>("color").kit;
+  const isUsed = (name: string) => B.checkDraw({ ...film, draw: { [name]: name } }).length === 0;
+  return drawn
+    .filter((name) => !Object.hasOwn(film.draw ?? {}, name) && isUsed(name))
+    .map((name) => `we drew "${name}" before. Put it in "draw" too, with exactly this name`);
 }
 
 // ---- Every text that people can read in the film ----
@@ -136,21 +148,33 @@ function textsOfPaper({ scenes, title, cast = {}, forgot = [] }: PaperFilm): Tex
   };
 }
 
-// ---- What the kits can draw ----
+// The drawings are not made yet, and one can fail. So the film must also be right with only stickers.
 
 function checkColor(film: ColorFilm) {
   const { kit, pictures } = startKit<ColorKit>("color");
   // The kit cannot draw everything itself. If there is a picture for it, it is not a mistake.
-  for (const name of kit.B.missing(film)) {
+  const stickers = kit.B.withStickers(film);
+  for (const name of kit.B.missing(stickers)) {
     const match = kit.B.picName(pictures, name);
     if (match) kit.B.addPic(name, pictures[match]);
   }
-  return kit.B.check(film).fix;
+  return [...kit.B.checkDraw(film), ...findFullHands(film), ...kit.B.check(stickers).fix];
+}
+
+/** In "two together", the thing goes from hand to hand. Whatever else they hold is not shown. */
+function findFullHands({ shots }: ColorFilm) {
+  return shots.flatMap(({ shot, thing, people }, i) => {
+    const isPassing = /^two[\s_-]together$/i.test(shot) && thing;
+    const isHolding = Array.isArray(people) && people.some((person) => person?.holds);
+    if (!isPassing || !isHolding) return [];
+    return `shot ${i + 1}: in "two together" they pass the "thing" to each other, so nobody can hold something else. Leave one out, or use "far"`;
+  });
 }
 
 function checkPaper(film: PaperFilm, { words, meaning }: Story) {
   const { kit, pictures } = startKit<PaperKit>("paper");
   kit.B.PICTURES = pictures;
   // Our map has English names, so we look for them in both.
-  return kit.findMistakes(film, `${words}\n${meaning}`);
+  const mistakes = kit.findMistakes(kit.B.withStickers(film), `${words}\n${meaning}`);
+  return [...kit.B.checkDraw(film), ...mistakes];
 }

@@ -1,10 +1,12 @@
 import { nothingBefore } from "@/books/before";
 import { beforeShape } from "@/mastra/before";
 import { makeFilm } from "@/mastra/film-agent";
+import { startKit, type ColorKit } from "@/mastra/kits";
 import { isEnglish, translate } from "@/voice/translate";
 
 // In:  { "text": "what the person said", "kit": "color" or "paper", "before": the days before }
-// Out: { "film": the JSON for the engine }, or { "problem": "what went wrong" }
+// Out: { "film": the JSON for the engine, "toDraw": the things that still need a drawing },
+//      or { "problem": "what went wrong" }
 
 const longestText = 4000;
 
@@ -32,7 +34,8 @@ export async function POST(request: Request) {
   try {
     // The words go on exactly as they are. The English only helps the agent to understand them.
     const story = { words: text, meaning: await explain(text) };
-    return Response.json({ film: await makeFilm(story, kit, before.data) });
+    const film = await makeFilm(story, kit, before.data);
+    return Response.json({ film, toDraw: thingsToDraw(film) });
   } catch (error) {
     console.error("Film:", error);
     return Response.json(
@@ -41,6 +44,8 @@ export async function POST(request: Request) {
     );
   }
 }
+
+const thingsToDraw = (film: object) => startKit<ColorKit>("color").kit.B.drawList(film);
 
 async function explain(text: string) {
   if (isEnglish(text)) return "";

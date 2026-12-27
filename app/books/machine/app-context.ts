@@ -19,6 +19,12 @@ export function useStatus(book: Book) {
   return useSelector(day, statusOf);
 }
 
+/** The drawings for today's clip: which are ready, and which are still being made. */
+export function useDrawing(book: Book) {
+  const day = App.useSelector(({ context }) => context.days[book.id]);
+  return useSelector(day, ({ context }) => context.drawing);
+}
+
 /** Is the clip of the open book being made? */
 export function useIsProcessing() {
   const day = App.useSelector(({ context }) => context.days[context.bookId ?? ""]);

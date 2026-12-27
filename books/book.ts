@@ -1,4 +1,4 @@
-import type { KitName } from "@/engine";
+import type { KitName, Shapes } from "@/engine";
 
 // What a book is, and every change we can make to one.
 // These functions never change a book. They give back a new one.
@@ -47,6 +47,15 @@ export function newBook(title: string, author: string): Book {
     next: null,
   };
 }
+
+/** Every drawing we have, from all films. The same name gets the same drawing again. */
+export const drawingsIn = (books: Book[]): Shapes =>
+  Object.assign(
+    {},
+    ...books.flatMap(clipsOf).map(({ film }) => (film as { drawn?: Shapes }).drawn),
+  );
+
+const clipsOf = ({ clips, next }: Book) => (next?.clip ? [...clips, next.clip] : clips);
 
 export const dayOf = (book: Book) => book.clips.length + 1;
 export const coverOf = (book: Book) => book.clips.at(-1)?.picture;

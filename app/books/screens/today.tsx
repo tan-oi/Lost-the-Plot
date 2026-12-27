@@ -1,8 +1,9 @@
 import { dayOf, type Book } from "@/books/book";
 import { wordsOf } from "@/voice/turns";
 import { touch } from "../ink/places";
-import { App, useOpenBook, useStatus } from "../machine/app-context";
+import { App, useDrawing, useOpenBook, useStatus } from "../machine/app-context";
 import { LinkButton, Pill } from "../parts/buttons";
+import { Drawings } from "../parts/drawings";
 import { InkWords, RetoldWords } from "../parts/ink-words";
 import { OrbScreen } from "../parts/orb-screen";
 import { TypeWords } from "./type-words";
@@ -96,12 +97,16 @@ function readStep(state: ReturnType<ReturnType<typeof App.useActorRef>["getSnaps
 
 function Processing({ book }: { book: Book }) {
   const app = App.useActorRef();
+  const { ready, waiting } = useDrawing(book);
+  const hasDrawings = Object.keys(ready).length > 0;
   return (
     <OrbScreen
       name="Making your clip"
       title={`Day ${dayOf(book)}`}
-      subtitle="Making your clip"
-      words={<RetoldWords words={book.next?.words ?? ""} />}
+      subtitle={waiting.length > 0 ? `Drawing the ${waiting[0]}` : "Making your clip"}
+      words={
+        hasDrawings ? <Drawings shapes={ready} /> : <RetoldWords words={book.next?.words ?? ""} />
+      }
       note="You can leave. It keeps going."
     >
       <Pill look="second" onClick={() => app.send({ type: "BACK_HOME" })}>
