@@ -4,7 +4,7 @@ import { loadFonts, loadJson, loadScript } from "../load";
 // Starts the color kit (the code in kits/color/parts) and gets its pictures and fonts.
 // This file also lists the kit functions we use, so our editor can help us.
 
-export type Shot = { says?: string };
+export type Shot = { shot?: string; says?: string; thing?: unknown };
 export type ShotList = { title?: string; shots: Shot[] };
 export type KitFilm = {
   title: string;

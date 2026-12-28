@@ -11,8 +11,20 @@ export type Film = {
   draw(second: number, options?: DrawOptions): void;
   /** Two moments in the last scene. Everything is in its place between them. */
   cover: { from: number; to: number };
+  /** Every scene that the list has, in order. */
+  scenes: FilmScene[];
   /** Makes the music. */
   sound(): Sound;
+};
+
+export type FilmScene = {
+  says: string;
+  /** A second when everything in the scene is in its place. */
+  at: number;
+  /** The scene is about one person, and we see them big. Good for pictures that are not wide. */
+  isClose: boolean;
+  /** Where the important part is: 0 = the left side, 1 = the right side. */
+  middle: number;
 };
 
 export type DrawOptions = {

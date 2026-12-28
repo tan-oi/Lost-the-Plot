@@ -121,6 +121,12 @@ export const filmOpener = fromPromise<OpenedFilm, { book: Book; showing: Showing
   },
 );
 
+/** The film for the picture they can send. A poster takes its scenes from the last day. */
+export const shareOpener = fromPromise<Film, { book: Book; showing: Showing }>(
+  ({ input: { book, showing } }) =>
+    openClip(showing.kind === "clip" ? book.clips[showing.index] : book.clips.at(-1)!),
+);
+
 export const player = fromCallback<{ type: "none" }, OpenedFilm>(({ sendBack, input }) =>
   playFilm({
     film: input.film,

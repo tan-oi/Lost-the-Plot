@@ -27,6 +27,7 @@ import {
   microphone,
   player,
   roomOpener,
+  shareOpener,
   shelfLoader,
   videoSaver,
   type LookUpNews,
@@ -60,6 +61,7 @@ type Context = {
   /** Where we go after the film. */
   watchFrom: "book" | "clips";
   opened: OpenedFilm | null;
+  filmToShare: Film | null;
   percent: number;
 };
 
@@ -134,6 +136,7 @@ export const appMachine = setup({
     day: dayMachine,
     roomOpener,
     filmOpener,
+    shareOpener,
     player,
     videoSaver,
     bookFinder,
@@ -234,6 +237,7 @@ export const appMachine = setup({
     showing: { kind: "movie" },
     watchFrom: "book",
     opened: null,
+    filmToShare: null,
     percent: 0,
   },
   initial: "loading",
@@ -357,8 +361,14 @@ export const appMachine = setup({
             "startDays",
           ],
         },
+        // A finished book gets its poster.
         FINISH: {
-          actions: [{ type: "changeOpenBook", params: () => finish }, "moveOpenBookToFront"],
+          target: "sharing",
+          actions: [
+            { type: "changeOpenBook", params: () => finish },
+            "moveOpenBookToFront",
+            assign({ showing: { kind: "movie" } }),
+          ],
         },
         READ_AGAIN: {
           actions: [{ type: "changeOpenBook", params: () => readAgain }, "moveOpenBookToFront"],
@@ -508,7 +518,7 @@ export const appMachine = setup({
             onError: "broken",
           },
           on: {
-            FILM_OVER: [{ guard: "cameFromClips", target: "#app.clips" }, { target: "#app.book" }],
+            FILM_OVER: "#app.sharing",
             SAVE_VIDEO: "saving",
           },
         },
@@ -524,6 +534,21 @@ export const appMachine = setup({
         },
         broken: {},
       },
+    },
+
+    // After a film they can send a picture of it to somebody.
+    sharing: {
+      entry: assign({ filmToShare: null }),
+      invoke: {
+        src: "shareOpener",
+        input: ({ context }) => ({ book: openBook(context), showing: context.showing }),
+        onDone: { actions: assign({ filmToShare: ({ event }) => event.output }) },
+        onError: {
+          target: "book",
+          actions: ({ event }) => console.error("Share:", event.error),
+        },
+      },
+      on: { BACK: [{ guard: "cameFromClips", target: "clips" }, { target: "book" }] },
     },
   },
 });
