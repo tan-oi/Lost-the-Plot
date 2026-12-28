@@ -66,6 +66,14 @@ export function recordLabel(book: Book, status: Status) {
 export const clipsLabel = (count: number) =>
   count === 1 ? "Watch your clip" : `Watch your ${count} clips`;
 
+/** What a friend gets together with the picture. Without a day, the book is finished. */
+export function shareMessage({ title }: Book, day: number | null) {
+  const news = day
+    ? `Day ${day} of ${title}. I said what I remember and got a film.`
+    : `I finished ${title}, and I have a film to prove it.`;
+  return `${news}\n${location.origin}`;
+}
+
 /** Short enough for the back of a thin book: "The Time Machine" → "Time Machine". */
 export const shortTitle = (title: string) => title.replace(/^(The|A|An) (?=\S+ \S)/, "");
 

@@ -6,7 +6,11 @@ import type { DrawOptions } from "../types";
 // This file also lists the kit functions we use, so our editor can help us.
 
 /** What the AI writes: only what to show. */
-export type SceneList = { title?: string; mood?: string; scenes: object[] };
+export type SceneList = {
+  title?: string;
+  mood?: string;
+  scenes: { show?: string; says?: string }[];
+};
 /** What the kit draws: the same scenes, with a place, a time and a colour for everything. */
 export type FullList = { title?: string; mood?: string; scenes: { s: number }[] };
 

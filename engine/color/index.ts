@@ -51,6 +51,16 @@ export async function openColorFilm(json: string, { voices = {} }: FilmOptions):
     canvas,
     draw: paintSecond,
     cover: findCover(lastShot.start, lastShot.start + lastShot.seconds),
+    scenes: list.shots.map(({ says = "", shot, thing }, i) => {
+      const { start, seconds } = kitFilm.shots[i];
+      return {
+        says,
+        at: findCover(start, start + seconds).from,
+        isClose: shot === "close face",
+        // A face makes room for the thing next to it.
+        middle: shot === "close face" && thing ? 0.38 : 0.5,
+      };
+    }),
     sound: makeSound,
   };
 }

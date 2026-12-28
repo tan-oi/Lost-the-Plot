@@ -23,6 +23,9 @@ export function joinFilms(title: string, films: Film[]): Film {
     seconds: last.start + last.film.seconds,
     problems: films.flatMap((film) => film.problems),
     cover: { from: last.start + last.film.cover.from, to: last.start + last.film.cover.to },
+    scenes: parts.flatMap(({ film, start }) =>
+      film.scenes.map((scene) => ({ ...scene, at: start + scene.at })),
+    ),
     sound: () => joinSounds(parts),
     draw(second, options) {
       if (second < titleSeconds) return paintTitle(brush, title, films[0]);

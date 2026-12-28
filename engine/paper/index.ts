@@ -40,6 +40,14 @@ export async function openPaperFilm(json: string): Promise<Film> {
     canvas: film.canvas,
     draw: film.draw,
     cover: findCover(...lastScene(film)),
+    scenes: sceneList.scenes.map(({ says = "", show }, i) => ({
+      // The stars only mark the big words.
+      says: says.replaceAll("*", ""),
+      at: findCover(film.starts[i], film.starts[i + 1]).from,
+      isClose: show === "meet",
+      // A new person stands on the left, and things land next to them.
+      middle: show === "meet" ? 0.33 : 0.5,
+    })),
     sound: makeSound,
   };
 }

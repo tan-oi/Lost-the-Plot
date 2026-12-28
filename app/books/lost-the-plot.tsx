@@ -12,6 +12,7 @@ import { Home } from "./screens/home";
 import { Library } from "./screens/library";
 import { MoviePage } from "./screens/movie-page";
 import { Today } from "./screens/today";
+import { Share } from "./screens/share";
 import { ShelfStuck } from "./screens/shelf-stuck";
 import { Watch } from "./screens/watch";
 
@@ -40,6 +41,7 @@ const screens = {
   clips: Clips,
   movie: MoviePage,
   watching: Watch,
+  sharing: Share,
 };
 type ScreenName = keyof typeof screens;
 
