@@ -69,12 +69,19 @@ export function BookPage() {
           )}
         </div>
         {status === "asking" && count > 0 && (
-          <LinkButton
-            onFilm={onFilm}
-            onClick={() => app.send({ type: book.isFinished ? "READ_AGAIN" : "FINISH" })}
-          >
-            {book.isFinished ? "I’m reading it again" : "I finished this book"}
-          </LinkButton>
+          <div>
+            {book.isFinished && (
+              <LinkButton onFilm={onFilm} onClick={() => app.send({ type: "SHARE_POSTER" })}>
+                Share the poster
+              </LinkButton>
+            )}
+            <LinkButton
+              onFilm={onFilm}
+              onClick={() => app.send({ type: book.isFinished ? "READ_AGAIN" : "FINISH" })}
+            >
+              {book.isFinished ? "I’m reading it again" : "I finished this book"}
+            </LinkButton>
+          </div>
         )}
         {status === "asking" && book.isSample && (
           <LinkButton onFilm={onFilm} onClick={() => app.send({ type: "REMOVE_BOOK" })}>

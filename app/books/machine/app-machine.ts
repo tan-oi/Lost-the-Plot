@@ -75,6 +75,7 @@ export type AppEvent =
   | { type: "ADD_BOOK"; title: string; author: string }
   | { type: "SEND_WORDS"; words: string }
   | { type: "WATCH_CLIP"; index: number }
+  | { type: "SHARE_CLIP"; index: number }
   | { type: "VIDEO_PROGRESS"; percent: number }
   | {
       type:
@@ -94,6 +95,7 @@ export type AppEvent =
         | "WATCH_TODAY"
         | "MAKE_MOVIE"
         | "WATCH_MOVIE"
+        | "SHARE_POSTER"
         | "FINISH"
         | "READ_AGAIN"
         | "REMOVE_BOOK"
@@ -350,6 +352,7 @@ export const appMachine = setup({
         WATCH_TODAY: { target: "watching", actions: watchToday },
         MAKE_MOVIE: "movie",
         WATCH_MOVIE: { target: "watching", actions: assign({ showing: { kind: "movie" } }) },
+        SHARE_POSTER: { target: "sharing", actions: assign({ showing: { kind: "movie" } }) },
         REMOVE_BOOK: {
           target: "home",
           actions: [
@@ -463,6 +466,10 @@ export const appMachine = setup({
           target: "watching",
           actions: assign({ showing: ({ event }) => ({ kind: "clip", index: event.index }) }),
         },
+        SHARE_CLIP: {
+          target: "sharing",
+          actions: assign({ showing: ({ event }) => ({ kind: "clip", index: event.index }) }),
+        },
         BACK: "book",
       },
     },
@@ -536,7 +543,7 @@ export const appMachine = setup({
       },
     },
 
-    // After a film they can send a picture of it to somebody.
+    // They can send a picture of a film to somebody. It comes up after a film, or when they ask.
     sharing: {
       entry: assign({ filmToShare: null }),
       invoke: {
