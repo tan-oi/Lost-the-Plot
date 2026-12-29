@@ -113,11 +113,10 @@ function Processing({ book }: { book: Book }) {
       words={
         hasDrawings ? <Drawings shapes={ready} /> : <RetoldWords words={book.next?.words ?? ""} />
       }
-      note="You can open your other books. Just don’t refresh or close this page."
+      note="We’re building your film from scratch, in your words and your language. That takes 3 to 4 minutes. We know that’s a long wait, so we saved you a seat. Just keep this page open."
     >
-      <Pill look="second" onClick={() => app.send({ type: "BACK_HOME" })}>
-        Back to your books
-      </Pill>
+      <Pill onClick={() => app.send({ type: "SEE_DEMOS" })}>Watch films while you wait</Pill>
+      <LinkButton onClick={() => app.send({ type: "BACK_HOME" })}>Back to your books</LinkButton>
     </OrbScreen>
   );
 }

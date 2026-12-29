@@ -8,6 +8,7 @@ import { App, isMakingClip } from "./machine/app-context";
 import { AddBook } from "./screens/add-book";
 import { BookPage } from "./screens/book-page";
 import { Clips } from "./screens/clips";
+import { Demos } from "./screens/demos";
 import { Home } from "./screens/home";
 import { Library } from "./screens/library";
 import { MoviePage } from "./screens/movie-page";
@@ -38,6 +39,7 @@ const screens = {
   adding: AddBook,
   book: BookPage,
   today: Today,
+  demos: Demos,
   clips: Clips,
   movie: MoviePage,
   watching: Watch,
@@ -86,6 +88,8 @@ function Keys() {
 
   useEffect(() => {
     function press({ key }: KeyboardEvent) {
+      // A demo film is open over the page. Escape only closes that film.
+      if (document.querySelector("dialog[open]")) return;
       if (key === "Escape") app.send({ type: "BACK" });
       if (key === "ArrowLeft") app.send({ type: "TURN", by: -1 });
       if (key === "ArrowRight") app.send({ type: "TURN", by: 1 });

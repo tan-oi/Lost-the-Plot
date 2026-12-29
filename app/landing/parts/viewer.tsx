@@ -27,7 +27,7 @@ export function useWatch() {
   };
 }
 
-function openDialog(dialog: HTMLDialogElement | null) {
+export function openDialog(dialog: HTMLDialogElement | null) {
   dialog?.showModal();
   // Closing it gives the focus back to the button they pressed.
   return () => dialog?.close();

@@ -92,6 +92,7 @@ export type AppEvent =
         | "CHANGE_STYLE"
         | "NOT_THIS_ONE"
         | "SEE_CLIPS"
+        | "SEE_DEMOS"
         | "WATCH_TODAY"
         | "MAKE_MOVIE"
         | "WATCH_MOVIE"
@@ -400,6 +401,7 @@ export const appMachine = setup({
               ],
             },
             WATCH_TODAY: { target: "#app.watching", actions: watchToday },
+            SEE_DEMOS: "#app.demos",
             BACK_HOME: "#app.home",
           },
         },
@@ -456,6 +458,15 @@ export const appMachine = setup({
             },
           },
         },
+      },
+    },
+
+    // Other films, to watch while their own film is being made.
+    demos: {
+      on: {
+        WATCH_TODAY: { target: "watching", actions: watchToday },
+        TRY_AGAIN: { actions: "makeClip" },
+        BACK: "today",
       },
     },
 
