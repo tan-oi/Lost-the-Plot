@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { playThrough } from "../film/auto-scroll";
 import { turnMusic, wantMusic } from "../film/music";
@@ -101,24 +102,32 @@ function Bar({ isDark, onPlay, leadRef }: BarProps) {
 
       <div
         ref={leadRef}
-        className={`${page} absolute inset-x-0 bottom-[clamp(34px,6vh,60px)] z-2 flex flex-wrap items-center justify-between gap-x-10 gap-y-4.5 max-sm:flex-col max-sm:items-start`}
+        className={`${page} absolute inset-x-0 bottom-[clamp(34px,6vh,60px)] z-2 flex flex-wrap items-center justify-between gap-x-10 gap-y-4.5 md:flex-nowrap max-sm:flex-col max-sm:items-start`}
       >
         <p className="max-w-[31em] text-[clamp(17px,1.6vw,22px)] leading-[1.4]">
           Say what you remember from today’s pages. Lost the Plot turns it into the next scene of
           your film. Want another scene? Read some more.
         </p>
-        <button
-          className={`${bigButton} bg-ink text-white`}
-          onClick={() => {
-            changeSound(true);
-            onPlay();
-          }}
-        >
-          <svg viewBox="0 0 14 16" aria-hidden className="w-3.5 fill-current">
-            <path d="M1 1l12 7-12 7z" />
-          </svg>
-          Play with sound
-        </button>
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 sm:gap-x-5">
+          <button
+            className={`${bigButton} bg-ink text-white`}
+            onClick={() => {
+              changeSound(true);
+              onPlay();
+            }}
+          >
+            <svg viewBox="0 0 14 16" aria-hidden className="w-3.5 fill-current">
+              <path d="M1 1l12 7-12 7z" />
+            </svg>
+            Play with sound
+          </button>
+          <Link
+            href="/demo"
+            className="flex min-h-11 items-center font-medium whitespace-nowrap underline decoration-line underline-offset-4 max-sm:text-sm"
+          >
+            Watch the films
+          </Link>
+        </div>
       </div>
     </>
   );

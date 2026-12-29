@@ -8,7 +8,7 @@
 
 A new film takes about 3 minutes, so start with the demo films. No login needed.
 
-![A cut paper film: Ramanujan sends a letter to Hardy. The subtitle is what the reader said.](public/films/ramanujan-day-1.jpg)
+![A cut paper film: Ramanujan sends a letter to Hardy. The subtitles are the exact words it was given.](public/films/ramanujan-day-1.jpg)
 
 ## The problem
 

@@ -164,7 +164,7 @@ function Details({ table, place, onClose }: DetailsProps) {
         >
           Play the film
         </Pill>
-        <h3 className="mt-7 text-white/60">What the reader said</h3>
+        <h3 className="mt-7 text-white/60">The words it was given</h3>
         <p lang={lang} className="mt-1 text-[clamp(16px,1.25vw,20px)] leading-[1.55] text-pretty">
           “{words}”
         </p>
