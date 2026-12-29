@@ -4,7 +4,7 @@
 
 - Live app: [lost-the-plot-delta.vercel.app](https://lost-the-plot-delta.vercel.app)
 - Demo films: [lost-the-plot-delta.vercel.app/demo](https://lost-the-plot-delta.vercel.app/demo)
-- Demo video:
+- Demo video: [youtu.be/gfTq_ZbDp7I](https://youtu.be/gfTq_ZbDp7I)
 
 A new film takes about 3 minutes, so start with the demo films. No login needed.
 
