@@ -48,7 +48,10 @@ export function OrbScreen({ name, title, subtitle, words, note, orb, children }:
         />
       </div>
 
-      <p role="status" className="min-h-[1.4em] text-center text-balance text-soft">
+      <p
+        role="status"
+        className="mx-auto min-h-[1.4em] max-w-[36em] text-center text-balance text-soft"
+      >
         {note}
       </p>
       <div className="m-auto grid w-full max-w-85 justify-items-center gap-2 pt-5 *:first:w-full [@media(max-height:680px)]:pt-3">

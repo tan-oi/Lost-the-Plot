@@ -1,21 +1,22 @@
 import { linesOf, type Voices } from "@/engine";
+import { askServer, ConnectionBroke } from "./ask-server";
 
 const longestWait = 65_000; // milliseconds. Our server stops after 60 seconds.
 
-/** Gets a voice for every scene. This never throws: without a voice, the film has only its music. */
+/** Gets a voice for every scene. Without a voice, the film has only its music. */
 export async function readAloud(film: object): Promise<Voices> {
   try {
-    const response = await fetch("/api/speak", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lines: linesOf(film) }),
-      signal: AbortSignal.timeout(longestWait),
+    const { ok, answer } = await askServer({
+      path: "/api/speak",
+      body: { lines: linesOf(film) },
+      name: "voice",
+      longestWait,
     });
-    const answer = await response.json();
-    if (!response.ok) throw new Error(answer.problem);
+    if (!ok) throw new Error(answer.problem);
     const voices: (string | null)[] = answer.voices;
     return await Promise.all(voices.map((mp3) => (mp3 ? toFile(mp3) : null)));
   } catch (error) {
+    if (error instanceof ConnectionBroke) throw error;
     console.warn("Voice:", error);
     return [];
   }

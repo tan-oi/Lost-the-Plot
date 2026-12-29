@@ -1,7 +1,13 @@
 import { dayOf, type Book } from "@/books/book";
 import { wordsOf } from "@/voice/turns";
 import { touch } from "../ink/places";
-import { App, useDrawing, useOpenBook, useStatus } from "../machine/app-context";
+import {
+  App,
+  useDrawing,
+  useHasConnectionBroken,
+  useOpenBook,
+  useStatus,
+} from "../machine/app-context";
 import { LinkButton, Pill } from "../parts/buttons";
 import { Drawings } from "../parts/drawings";
 import { InkWords, RetoldWords } from "../parts/ink-words";
@@ -118,12 +124,17 @@ function Processing({ book }: { book: Book }) {
 
 function Failed({ book }: { book: Book }) {
   const app = App.useActorRef();
+  const hasConnectionBroken = useHasConnectionBroken(book);
   return (
     <OrbScreen
       name="Your words are waiting"
       title={`Day ${dayOf(book)}`}
-      subtitle="The clip isn’t made yet"
-      note="It didn’t work this time. Your words are safe."
+      subtitle={hasConnectionBroken ? "Your internet broke" : "The clip isn’t made yet"}
+      note={
+        hasConnectionBroken
+          ? "So we couldn’t finish your film. Your words are safe. Press the button to try again."
+          : "It didn’t work this time. Your words are safe."
+      }
     >
       <Pill onClick={() => app.send({ type: "TRY_AGAIN" })}>Try again</Pill>
       <div>

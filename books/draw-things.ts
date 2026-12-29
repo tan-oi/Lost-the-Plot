@@ -1,4 +1,5 @@
 import type { Shapes } from "@/engine";
+import { askServer, ConnectionBroke } from "./ask-server";
 
 // Gets the drawings for one film. Every drawing is its own request to our server,
 // so a slow one can't hold back the others. If one fails, it is left out, and the film uses a sticker.
@@ -55,20 +56,18 @@ async function drawTogether(things: Thing[], onDone: (name: string, shapes: stri
   await Promise.all(things.map(work));
 }
 
-/** No shapes means that it failed. This never throws, because a film also works without a drawing. */
+/** No shapes means that it failed. A film also works without a drawing, but not without internet. */
 async function askForDrawing(thing: Thing) {
   try {
-    const response = await fetch("/api/drawing", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(thing),
-      signal: AbortSignal.timeout(longestWait),
+    const { ok, status, answer } = await askServer({
+      path: "/api/drawing",
+      body: thing,
+      name: `drawing "${thing.name}"`,
+      longestWait,
     });
-    const answer = await response.json();
-    if (!response.ok) console.warn(`Drawing "${thing.name}":`, answer.problem);
-    return { shapes: response.ok ? String(answer.shapes) : "", isBusy: response.status === 429 };
+    return { shapes: ok ? String(answer.shapes) : "", isBusy: status === 429 };
   } catch (error) {
-    console.warn(`Drawing "${thing.name}":`, error);
+    if (error instanceof ConnectionBroke) throw error;
     return { shapes: "", isBusy: false };
   }
 }

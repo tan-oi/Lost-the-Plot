@@ -1,4 +1,5 @@
 import { finishDrawings, openFilm, type Film, type KitName, type Shapes } from "@/engine";
+import { askServer } from "./ask-server";
 import { whatHappenedIn, type Before } from "./before";
 import { styleOf, type Book, type BookInfo, type Clip } from "./book";
 import { chooseLook } from "./choose-look";
@@ -11,6 +12,7 @@ import { readAloud } from "./read-aloud";
 
 const pictureWidth = 640;
 const pictureHeight = 360;
+const longestFilm = 300_000; // milliseconds. Our server stops after 5 minutes.
 
 const openFilms = new Map<string, Promise<Film>>();
 
@@ -51,13 +53,13 @@ export async function makeClip(order: ClipOrder) {
 type Plan = { film: object; toDraw: Thing[] };
 
 async function askForFilm(words: string, style: KitName, before: Before): Promise<Plan> {
-  const response = await fetch("/api/film", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: words, kit: style, before }),
+  const { ok, answer } = await askServer({
+    path: "/api/film",
+    body: { text: words, kit: style, before },
+    name: "film",
+    longestWait: longestFilm,
   });
-  const answer = await response.json();
-  if (!response.ok) throw new Error(answer.problem);
+  if (!ok) throw new Error(answer.problem);
   return answer;
 }
 

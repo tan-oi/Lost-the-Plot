@@ -1,4 +1,5 @@
 import { assign, sendParent, setup, type SnapshotFrom } from "xstate";
+import { ConnectionBroke } from "@/books/ask-server";
 import type { Clip, NextDay } from "@/books/book";
 import type { ClipOrder } from "@/books/clip-films";
 import type { DrawingNews } from "@/books/draw-things";
@@ -9,7 +10,7 @@ import { clipMaker } from "./actors";
 // It only knows how the clip is going. The words and the clip are in the book, because we save those.
 
 type Input = { bookId: string; saved: NextDay | null };
-type Context = Input & { drawing: DrawingNews };
+type Context = Input & { drawing: DrawingNews; hasConnectionBroken: boolean };
 
 const noDrawings: DrawingNews = { ready: {}, waiting: [] };
 
@@ -37,7 +38,7 @@ export const dayMachine = setup({
     hasWords: ({ context }) => context.saved !== null,
   },
 }).createMachine({
-  context: ({ input }) => ({ ...input, drawing: noDrawings }),
+  context: ({ input }) => ({ ...input, drawing: noDrawings, hasConnectionBroken: false }),
   initial: "opening",
   states: {
     // After a refresh, the saved book tells us where we were.
@@ -82,7 +83,10 @@ export const dayMachine = setup({
         },
         onError: {
           target: "failed",
-          actions: ({ event }) => console.error("Clip:", event.error),
+          actions: [
+            assign({ hasConnectionBroken: ({ event }) => event.error instanceof ConnectionBroke }),
+            ({ event }) => console.error("Clip:", event.error),
+          ],
         },
       },
     },
