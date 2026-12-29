@@ -43,6 +43,20 @@
   };
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
+  // How loud the music is around the voice: 1 = as always, HUSH = somebody speaks.
+  // It is down before the first word. It comes back slowly, so a short pause only lifts it a little.
+  const HUSH = 0.08,
+    DOWN = 0.45, // seconds
+    UP = 1.6;
+  const ease = (u) => u * u * (3 - 2 * u);
+  B.musicLevel = (t, talk) => {
+    let away = 1;
+    for (const [from, to] of talk)
+      away = Math.min(away, t < from ? (from - t) / DOWN : t > to ? (t - to) / UP : 0);
+    return HUSH + (1 - HUSH) * ease(away);
+  };
+  B.END_FADE = 2.5; // with a voice, the music fades out this slowly
+
   B.score = (mood, sec, o = {}) => {
     mood = B.pick(B.MOODS, mood, "science", "mood");
     const N = Math.ceil(sec * SR),
@@ -353,6 +367,9 @@
     }
     // ================= story: plucked strings, rising tension, a gallop, sudden silence
     if (mood === "story") {
+      // With a voice it doesn't stop dead. The gallop ends at the last word, and the first tune comes back.
+      const lastWord = o.voices?.at(-1)?.[1];
+      if (lastWord && !sil.length) sil.push([lastWord, lastWord]);
       const stop = sil.length ? sil[0][0] : sec - Math.min(1.7, sec * 0.1),
         big = (o.hits || []).find((h) => h > stop * 0.45 && h < stop * 0.8),
         G = big || stop * 0.66,
@@ -588,16 +605,14 @@
       n2 += 2;
     }
     const gain = 0.15 / Math.sqrt(e2 / Math.max(1, n2) + 1e-9);
-    let gt = 1,
-      dk = 1;
+    let gt = 1;
     const talk = o.voices || [],
-      fo = Math.min(0.8, sec * 0.1);
+      fo = talk.length ? B.END_FADE : Math.min(0.8, sec * 0.1);
     for (let i = 0; i < N; i++) {
       const t = i / SR;
       gt += ((quiet(t) ? 0 : 1) - gt) * 0.0022;
       if (gt < 0.0008 && quiet(t)) gt = 0;
-      if (talk.length)
-        dk += ((talk.some((q) => t > q[0] - 0.15 && t < q[1] + 0.1) ? 0.36 : 1) - dk) * 0.0002;
+      const dk = talk.length ? B.musicLevel(t, talk) : 1;
       const a = gain * gt * dk * Math.min(1, (sec - t) / fo) * Math.min(1, t * 40);
       L[i] = Math.tanh(L[i] * a * 1.15) * 0.9;
       R[i] = Math.tanh(R[i] * a * 1.15) * 0.9;

@@ -10,6 +10,17 @@ const hz = m => 440 * Math.pow(2, (m - 69) / 12), cl = (v, a = 0, b = 1) => v < 
 // if nobody says how a shot feels, the picture does
 B.feelOf = o => { if (o.feel) return o.feel; if (o.unknown && !o.showAt || o.shot === 'black') return 'silence'; const f = o.people.map(p => p.turnsTo || p.face); if (['rip_open', 'split'].includes(o.shot)) return 'big'; if (f.some(x => ['scared', 'pain', 'angry'].includes(x))) return 'tense'; if (f.some(x => ['worried', 'sad', 'crying', 'sly'].includes(x)) || o.time === 'dark') return 'uneasy'; if (f.some(x => ['happy', 'laughing'].includes(x))) return 'warm'; return 'calm'; };
 
+// How loud the music and the noises are around the voice: 1 = as always, HUSH = somebody speaks.
+// It is down before the first word. It comes back slowly, so a short pause only lifts it a little.
+const HUSH = .08, DOWN = .45, UP = 1.6; // DOWN and UP are seconds
+const ease = u => u * u * (3 - 2 * u);
+B.musicLevel = (t, talk) => {
+  let away = 1;
+  for (const [from, to] of talk) away = Math.min(away, t < from ? (from - t) / DOWN : t > to ? (t - to) / UP : 0);
+  return HUSH + (1 - HUSH) * ease(away);
+};
+B.END_FADE = 2.5; // with a voice, the music fades out this slowly
+
 B.score = (mood, sec, o = {}) => {
   mood = B.MOODS[mood] ? mood : 'suspense'; const N = Math.ceil(sec * SR), mk = () => new Float32Array(N), L = mk(), R = mk(), WL = mk(), WR = mk(), FL = mk(), FR = mk(); let bus = [L, R];
   let sd = 12345; const rnd = () => (sd = (sd * 16807) % 2147483647) / 1073741823.5 - 1;
@@ -55,8 +66,8 @@ B.score = (mood, sec, o = {}) => {
 
   // ---- a room: loops and a smear, each side
   const room = (W, out, off, z) => { for (const [d, f] of [[.0297, .8], [.0371, .78], [.0411, .765], [.0437, .75], [.0533, .72]]) { const n = Math.round((d + off) * SR), buf = new Float32Array(n); let k = 0, l = 0; for (let i = 0; i < N; i++) { const y = buf[k]; l += (y - l) * .45; buf[k] = W[i] + l * f * z; k = k + 1 === n ? 0 : k + 1; out[i] += y * .17; } } }; room(WL, L, 0, 1.06); room(WR, R, .0011, 1.06);
-  let e2 = 0, n2 = 0; for (let i = 0; i < N; i += 4) { if (quiet(i / SR)) continue; e2 += L[i] * L[i] + R[i] * R[i]; n2 += 2; } const gain = .13 / Math.sqrt(e2 / Math.max(1, n2) + 1e-9); const LEVEL = { calm: 1.65, warm: 1.15, uneasy: 1, tense: .95, big: .62, silence: 1 }; let gt = 1, dk = 1, lv = LEVEL[sh[0].feel] || 1; const talk = o.voices || [], fo = Math.min(1.1, sec * .1);
-  for (let i = 0; i < N; i++) { const t = i / SR; gt += ((quiet(t) ? 0 : 1) - gt) * .0016; if (gt < .0008 && quiet(t)) gt = 0; if (talk.length) dk += ((talk.some(q => t > q[0] - .15 && t < q[1] + .1) ? .4 : 1) - dk) * .0002; if (!(i & 255)) { const s = at(t), w = s.hit !== undefined && t < s.start + s.hit ? .95 : LEVEL[s.feel] || 1; lv += (w - lv) * .06; } const a = gain * lv * gt * dk * Math.min(1, t * 4), c = Math.min(1, (sec - t) / fo); L[i] = Math.tanh((L[i] * a * 1.1 + FL[i] * .8 * (.5 + dk * .5)) * c) * .92; R[i] = Math.tanh((R[i] * a * 1.1 + FR[i] * .8 * (.5 + dk * .5)) * c) * .92; }
+  let e2 = 0, n2 = 0; for (let i = 0; i < N; i += 4) { if (quiet(i / SR)) continue; e2 += L[i] * L[i] + R[i] * R[i]; n2 += 2; } const gain = .13 / Math.sqrt(e2 / Math.max(1, n2) + 1e-9); const LEVEL = { calm: 1.65, warm: 1.15, uneasy: 1, tense: .95, big: .62, silence: 1 }; let gt = 1, lv = LEVEL[sh[0].feel] || 1; const talk = o.voices || [], fo = talk.length ? B.END_FADE : Math.min(1.1, sec * .1);
+  for (let i = 0; i < N; i++) { const t = i / SR; gt += ((quiet(t) ? 0 : 1) - gt) * .0016; if (gt < .0008 && quiet(t)) gt = 0; const dk = talk.length ? B.musicLevel(t, talk) : 1; if (!(i & 255)) { const s = at(t), w = s.hit !== undefined && t < s.start + s.hit ? .95 : LEVEL[s.feel] || 1; lv += (w - lv) * .06; } const a = gain * lv * gt * dk * Math.min(1, t * 4), c = Math.min(1, (sec - t) / fo); L[i] = Math.tanh((L[i] * a * 1.1 + FL[i] * .8 * dk) * c) * .92; R[i] = Math.tanh((R[i] * a * 1.1 + FR[i] * .8 * dk) * c) * .92; }
   return { mood, L, R, rate: SR };
 };
 // the noises each kind of shot makes

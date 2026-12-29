@@ -1,7 +1,7 @@
 // The director. The AI only says WHAT to show, like "meet mini, laughing, speech balloons".
 // This file decides where everything lands, when, and on which colour of paper.
 //
-//   direct(list)        gives the full list that layouts.js can draw
+//   direct(list, voices)  gives the full list that layouts.js can draw
 //   findMistakes(list)  says in plain words what is wrong with a list
 //
 // It needs no screen, so the server can use it too.
@@ -26,6 +26,10 @@ const SCENES = {
 const EVERY_SCENE = ["show", "says"];
 const CAST_WORDS = ["body", "age", "build", "skin", "hair", "hairColour", "extra", "size"];
 const MOODS_OF_TWO = ["friends", "fight", "together"];
+// The quiet moment before and after a voice, in seconds.
+const VOICE_LEAD = 0.4;
+const VOICE_REST = 0.5;
+const LAST_REST = 2.3; // after the last word, we stay on the picture
 const LONGEST = { line: 18, label: 16, size: 8, says: 110, question: 60 };
 
 // The best parts of this kit. Every film needs two of them.
@@ -485,7 +489,8 @@ function endCard(title, forgot) {
 
 // ---- The whole film ----
 
-function direct(list) {
+// voices = one clip { seconds, rate, L, R } for each scene, or null
+function direct(list, voices = []) {
   const scenes = listOf(list?.scenes);
   if (scenes.length === 0) throw new Error('This list has no "scenes".');
   if (scenes[0].lay) return list; // already a full list, with every place in it
@@ -528,11 +533,17 @@ function direct(list) {
     const { least = 0, ...made } = DIRECT[show](scene, tools);
     // Big words are already on the screen, so they need no words at the bottom.
     const captions = scene.says && show !== "words" ? captionsFor(scene.says) : null;
-    const reading = captions ? captions.total + 0.5 : 0;
+    const voice = voices[number] ?? null;
+    let reading = 0;
+    if (captions) reading = captions.total + 0.5;
+    const rest = number === scenes.length - 1 ? LAST_REST : VOICE_REST;
+    if (voice) reading = VOICE_LEAD + voice.seconds + rest;
     const s = Math.round(Math.max(SCENES[show].least, least, reading) * 10) / 10;
 
-    let start = 0.3;
-    const stretch = captions ? (s - 0.5) / captions.total : 1;
+    // With a voice, the words at the bottom follow it.
+    let start = voice ? VOICE_LEAD : 0.3;
+    const speaking = voice ? voice.seconds : s - 0.5;
+    const stretch = captions ? speaking / captions.total : 1;
     const say = captions?.parts.map((part, i) => {
       const end = start + captions.seconds[i] * stretch;
       const caption = [start, end, part];
@@ -542,7 +553,7 @@ function direct(list) {
     const feeling = { tense: "tense", sad: "uneasy", happy: "warm", calm: "calm" }[
       feelingOf(scene)
     ];
-    return { ...made, s, say, feel: feeling };
+    return { ...made, s, say, voice, feel: feeling };
   });
 
   full.push(endCard(String(list.title ?? ""), listOf(list.forgot).map(String)));

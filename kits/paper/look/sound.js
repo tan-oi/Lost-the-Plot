@@ -45,5 +45,12 @@ function makeSound(film, list) {
   // Every new sheet of paper that comes in
   for (const start of film.starts.slice(1))
     events.push({ kind: "paper", t: Math.max(0, start - 0.32) });
-  return B.score(mood, film.seconds, { shots, events, silences: [] });
+
+  // The music gets quiet while somebody speaks.
+  const voices = list.scenes.flatMap(({ voice }, i) =>
+    voice ? [{ at: film.starts[i] + VOICE_LEAD, clip: voice }] : [],
+  );
+  const speaking = voices.map(({ at, clip }) => [at, at + clip.seconds]);
+  const music = B.score(mood, film.seconds, { shots, events, silences: [], voices: speaking });
+  return B.addVoices(music, voices);
 }

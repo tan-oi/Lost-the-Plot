@@ -3,15 +3,16 @@ import {
   loadFilmFonts,
   startColorKit,
   type KitFilm,
+  type KitOptions,
   type ColorKit,
   type ShotList,
-  type VoiceClip,
 } from "./kit";
 import { findCover } from "../cover";
 import type { DrawOptions, Film, FilmOptions } from "../types";
+import { readVoices, type VoiceClip } from "../voices";
 
 // Turns a JSON list of shots into a film, using the color kit.
-export async function openColorFilm(json: string, { voices = {} }: FilmOptions): Promise<Film> {
+export async function openColorFilm(json: string, { voices = [] }: FilmOptions): Promise<Film> {
   // 1. Start the kit.
   const kit = await startColorKit();
   const { B } = kit;
@@ -23,8 +24,7 @@ export async function openColorFilm(json: string, { voices = {} }: FilmOptions):
   kit.B.useDrawings(list);
   await addPictures(kit, list);
   await loadFilmFonts(list);
-  const clips = await readVoices(voices);
-  const options = Object.keys(clips).length > 0 ? { clips } : {};
+  const options = giveVoices(list, await readVoices(voices, list));
 
   // 4. Look for mistakes in the JSON. The film still plays if there are some.
   const problems = B.check(JSON.stringify(list), options).fix;
@@ -78,19 +78,17 @@ function readShotList({ B }: ColorKit, json: string): ShotList {
   return cleanList as ShotList;
 }
 
-async function readVoices(voices: Record<string, Blob>) {
+/** The kit finds a voice by its name. So every shot gets the name of its own clip. */
+function giveVoices(list: ShotList, voices: (VoiceClip | null)[]): KitOptions {
   const clips: Record<string, VoiceClip> = {};
-  for (const [name, file] of Object.entries(voices)) {
-    const context = new OfflineAudioContext(1, 1, 48000);
-    const sound = await context.decodeAudioData(await file.arrayBuffer());
-    clips[name] = {
-      seconds: sound.duration,
-      rate: sound.sampleRate,
-      L: sound.getChannelData(0),
-      R: sound.numberOfChannels > 1 ? sound.getChannelData(1) : null,
-    };
-  }
-  return clips;
+  list.shots.forEach((shot, i) => {
+    delete shot.voice;
+    const clip = voices[i];
+    if (!clip) return;
+    shot.voice = `shot-${i + 1}`;
+    clips[shot.voice] = clip;
+  });
+  return Object.keys(clips).length > 0 ? { clips } : {};
 }
 
 // Gives back an empty page (canvas), and a function that paints one second of the film on it.

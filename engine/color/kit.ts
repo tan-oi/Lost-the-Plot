@@ -1,10 +1,11 @@
 import { indianFontsFor } from "../indian-fonts";
 import { loadFonts, loadJson, loadScript } from "../load";
+import type { VoiceClip } from "../voices";
 
 // Starts the color kit (the code in kits/color/parts) and gets its pictures and fonts.
 // This file also lists the kit functions we use, so our editor can help us.
 
-export type Shot = { shot?: string; says?: string; thing?: unknown };
+export type Shot = { shot?: string; says?: string; thing?: unknown; voice?: string };
 export type ShotList = { title?: string; shots: Shot[] };
 export type KitFilm = {
   title: string;
@@ -15,7 +16,6 @@ export type KitFilm = {
   shots: { start: number; seconds: number }[];
   draw(second: number): void;
 };
-export type VoiceClip = { seconds: number; rate: number; L: Float32Array; R: Float32Array | null };
 export type KitOptions = { clips?: Record<string, VoiceClip> };
 
 export type ColorKit = {

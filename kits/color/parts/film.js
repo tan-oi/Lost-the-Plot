@@ -248,7 +248,8 @@
   };
   // ---- a voice reading a line. clips = { "name": { seconds, rate, L, R } }. A shot finds its clip by "voice": "name", or by its number: shot-3, line-3 or 3.
   const LEAD = 0.4,
-    TAIL = 0.55; // a breath before the voice starts and after it stops
+    TAIL = 0.55, // a breath before the voice starts and after it stops
+    LAST_TAIL = 2.5; // after the last word we stay on the picture, while the music fades out
   const clean = (n) =>
     String(n)
       .split(/[\\/]/)
@@ -350,7 +351,7 @@
       if (c) {
         o.clip = c;
         o.seconds = cl(
-          LEAD + +c.seconds + TAIL,
+          LEAD + +c.seconds + (i === list.length - 1 ? LAST_TAIL : TAIL),
           Math.max(LEAST[o.shot] || 2, o.unknown ? 2.8 : 0),
           90,
         );

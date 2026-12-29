@@ -35,10 +35,10 @@ export type DrawOptions = {
 /** Raw sound for the left and right speaker. `rate` is how many numbers make one second. */
 export type Sound = { left: Float32Array; right: Float32Array; rate: number };
 
+/** One sound file for each scene, in order. Null means that nobody speaks there. */
+export type Voices = (Blob | null)[];
+
 export type FilmOptions = {
-  /**
-   * Voice clips by name. A shot uses the clip named in its "voice".
-   * Without a "voice", the third shot uses the clip called "shot-3".
-   */
-  voices?: Record<string, Blob>;
+  /** A scene lasts as long as its voice. */
+  voices?: Voices;
 };

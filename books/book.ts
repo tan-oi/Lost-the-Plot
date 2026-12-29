@@ -1,4 +1,4 @@
-import type { KitName, Shapes } from "@/engine";
+import type { KitName, Shapes, Voices } from "@/engine";
 
 // What a book is, and every change we can make to one.
 // These functions never change a book. They give back a new one.
@@ -11,6 +11,8 @@ export type Clip = {
   film: object;
   /** A small picture of the last scene, as a data URL. Used for covers. */
   picture: string;
+  /** Somebody reads every scene out loud. Older clips and our samples don't have this. */
+  voices?: Voices;
 };
 
 /** What they said today. It gets its clip when the film is made. */

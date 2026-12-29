@@ -5,6 +5,7 @@ import { chooseLook } from "./choose-look";
 import { drawThings, type DrawingNews, type Thing } from "./draw-things";
 import { joinFilms } from "./movie";
 import { loadPicture } from "./pictures";
+import { readAloud } from "./read-aloud";
 
 // From words to a clip, and from clips to films we can play.
 
@@ -26,8 +27,8 @@ export type ClipOrder = {
 };
 
 /**
- * Words and the days before → our server writes the film → every special thing gets its drawing
- * → we open the film and take a picture of it.
+ * Words and the days before → our server writes the film → every special thing gets its drawing,
+ * and every scene gets its voice → we open the film and take a picture of it.
  */
 export async function makeClip(order: ClipOrder) {
   const { words, earlier, drawings, onDrawing } = order;
@@ -35,12 +36,16 @@ export async function makeClip(order: ClipOrder) {
   if (!order.style) order.onStyle(style);
 
   const { film: plan, toDraw } = await askForFilm(words, style, whatHappenedIn(earlier, style));
-  const list = await finishDrawings(style, plan, await drawThings(toDraw, drawings, onDrawing));
+  const [shapes, voices] = await Promise.all([
+    drawThings(toDraw, drawings, onDrawing),
+    readAloud(plan),
+  ]);
+  const list = await finishDrawings(style, plan, shapes);
   const id = crypto.randomUUID();
-  const film = await remember(id, () => openFilm(style, list));
+  const film = await remember(id, () => openFilm(style, list, { voices }));
   const picture = takePicture(film);
   await loadPicture(picture);
-  return { id, words, film: list, picture } satisfies Clip;
+  return { id, words, film: list, picture, voices } satisfies Clip;
 }
 
 type Plan = { film: object; toDraw: Thing[] };
@@ -56,7 +61,8 @@ async function askForFilm(words: string, style: KitName, before: Before): Promis
   return answer;
 }
 
-export const openClip = (clip: Clip) => remember(clip.id, () => openFilm(styleOf(clip), clip.film));
+export const openClip = (clip: Clip) =>
+  remember(clip.id, () => openFilm(styleOf(clip), clip.film, { voices: clip.voices }));
 
 /** Opens the days one by one, so the page stays smooth. */
 export async function openMovie(book: Book) {

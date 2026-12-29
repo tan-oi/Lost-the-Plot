@@ -1,6 +1,7 @@
 import { indianFontsFor } from "../indian-fonts";
 import { loadFonts, loadJson, loadScript, type Font } from "../load";
 import type { DrawOptions } from "../types";
+import type { VoiceClip } from "../voices";
 
 // Starts the paper kit (the code in kits/paper) and gets its pictures and fonts.
 // This file also lists the kit functions we use, so our editor can help us.
@@ -30,7 +31,8 @@ export type PaperKit = {
     useDrawings(film: object): string[];
     finishDrawings(film: object, shapes: Record<string, string>): object;
   };
-  direct(list: SceneList): FullList;
+  /** `voices` has one clip for each scene. The scene then lasts as long as its clip. */
+  direct(list: SceneList, voices: (VoiceClip | null)[]): FullList;
   findMistakes(list: SceneList): string[];
   makePaperFilm(list: FullList): PaperFilm;
   makeSound(
