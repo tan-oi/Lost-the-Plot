@@ -6,7 +6,6 @@
   const B = (root.B = root.B || {});
   const num = (v) => (v === undefined || v === "" || !isFinite(v) ? null : +v),
     r1 = (v) => Math.round(v * 10) / 10;
-  const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
   // walks a path, so we know it's a real one and how big it is
   const NEED = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
   const walk = (d) => {
@@ -66,181 +65,174 @@
     }
     return out.length > 1 ? out : null;
   };
-  // what came back from the model -> { ok, fix: [what to tell it], pic }
+  // Every colour becomes [plain #hex, how solid it is]: "tan", "rgb(1, 2, 3)", "#11223344". Null: we can't read it, like a gradient.
+  // prettier-ignore
+  const NAMES = Object.fromEntries("alicebluef0f8ff antiquewhitefaebd7 aqua00ffff aquamarine7fffd4 azuref0ffff beigef5f5dc bisqueffe4c4 black000000 blanchedalmondffebcd blue0000ff blueviolet8a2be2 browna52a2a burlywooddeb887 cadetblue5f9ea0 chartreuse7fff00 chocolated2691e coralff7f50 cornflowerblue6495ed cornsilkfff8dc crimsondc143c cyan00ffff darkblue00008b darkcyan008b8b darkgoldenrodb8860b darkgraya9a9a9 darkgreen006400 darkgreya9a9a9 darkkhakibdb76b darkmagenta8b008b darkolivegreen556b2f darkorangeff8c00 darkorchid9932cc darkred8b0000 darksalmone9967a darkseagreen8fbc8f darkslateblue483d8b darkslategray2f4f4f darkslategrey2f4f4f darkturquoise00ced1 darkviolet9400d3 deeppinkff1493 deepskyblue00bfff dimgray696969 dimgrey696969 dodgerblue1e90ff firebrickb22222 floralwhitefffaf0 forestgreen228b22 fuchsiaff00ff gainsborodcdcdc ghostwhitef8f8ff goldffd700 goldenroddaa520 gray808080 green008000 greenyellowadff2f grey808080 honeydewf0fff0 hotpinkff69b4 indianredcd5c5c indigo4b0082 ivoryfffff0 khakif0e68c lavendere6e6fa lavenderblushfff0f5 lawngreen7cfc00 lemonchiffonfffacd lightblueadd8e6 lightcoralf08080 lightcyane0ffff lightgoldenrodyellowfafad2 lightgrayd3d3d3 lightgreen90ee90 lightgreyd3d3d3 lightpinkffb6c1 lightsalmonffa07a lightseagreen20b2aa lightskyblue87cefa lightslategray778899 lightslategrey778899 lightsteelblueb0c4de lightyellowffffe0 lime00ff00 limegreen32cd32 linenfaf0e6 magentaff00ff maroon800000 mediumaquamarine66cdaa mediumblue0000cd mediumorchidba55d3 mediumpurple9370db mediumseagreen3cb371 mediumslateblue7b68ee mediumspringgreen00fa9a mediumturquoise48d1cc mediumvioletredc71585 midnightblue191970 mintcreamf5fffa mistyroseffe4e1 moccasinffe4b5 navajowhiteffdead navy000080 oldlacefdf5e6 olive808000 olivedrab6b8e23 orangeffa500 orangeredff4500 orchidda70d6 palegoldenrodeee8aa palegreen98fb98 paleturquoiseafeeee palevioletreddb7093 papayawhipffefd5 peachpuffffdab9 perucd853f pinkffc0cb plumdda0dd powderblueb0e0e6 purple800080 rebeccapurple663399 redff0000 rosybrownbc8f8f royalblue4169e1 saddlebrown8b4513 salmonfa8072 sandybrownf4a460 seagreen2e8b57 seashellfff5ee siennaa0522d silverc0c0c0 skyblue87ceeb slateblue6a5acd slategray708090 slategrey708090 snowfffafa springgreen00ff7f steelblue4682b4 tand2b48c teal008080 thistled8bfd8 tomatoff6347 turquoise40e0d0 violetee82ee wheatf5deb3 whiteffffff whitesmokef5f5f5 yellowffff00 yellowgreen9acd32".split(" ").map((q) => [q.slice(0, -6), "#" + q.slice(-6)]));
+  const CLEAR = ["none", 1];
+  const colour = (text) => {
+    const c = text.toLowerCase().trim();
+    if (c === "none" || c === "transparent") return CLEAR;
+    if (Object.hasOwn(NAMES, c)) return [NAMES[c], 1];
+    let m = c.match(/^#([0-9a-f]{3})([0-9a-f])?$/);
+    if (m) return ["#" + m[1], m[2] ? parseInt(m[2], 16) / 15 : 1];
+    m = c.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/);
+    if (m) return ["#" + m[1], m[2] ? parseInt(m[2], 16) / 255 : 1];
+    m = c.match(/^rgba?\(([\d.%\s,/]+)\)$/);
+    const p = m ? m[1].split(/[\s,/]+/).filter(Boolean) : [];
+    const part = (q, full) =>
+      Math.max(0, Math.min(full, q.endsWith("%") ? (parseFloat(q) / 100) * full : parseFloat(q)));
+    if (p.length < 3 || p.length > 4 || p.some((q) => isNaN(part(q, 1)))) return null;
+    const rgb = p.slice(0, 3).map((q) => Math.round(part(q, 255)));
+    return [
+      "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join(""),
+      p[3] ? part(p[3], 1) : 1,
+    ];
+  };
+
+  // One tag -> its corners and the start of a new, clean tag. A text instead: what is wrong with it.
+  const SHAPES = {
+    path: (a) => {
+      const box = a.d && walk(a.d);
+      return box ? { box, el: `<path d="${a.d.replace(/\s+/g, " ")}"` } : 'its "d" is broken';
+    },
+    ellipse: (a, n) => {
+      const cx = n("cx") ?? 0,
+        cy = n("cy") ?? 0,
+        rx = n("rx") ?? n("r"),
+        ry = n("ry") ?? n("r") ?? rx;
+      if (!(rx > 0) || !(ry > 0)) return "it has no size";
+      const box = [
+        [cx - rx, cy - ry],
+        [cx + rx, cy + ry],
+      ];
+      return { box, el: `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"` };
+    },
+    rect: (a, n) => {
+      const x = n("x") ?? 0,
+        y = n("y") ?? 0,
+        w = n("width"),
+        h = n("height");
+      if (!(w > 0) || !(h > 0)) return "it has no size";
+      const r = Math.max(0, Math.min(n("rx") ?? n("ry") ?? 0, w / 2, h / 2));
+      const box = [
+        [x, y],
+        [x + w, y + h],
+      ];
+      const el =
+        r > 0
+          ? `<path d="M${r1(x + r)} ${y}H${r1(x + w - r)}A${r} ${r} 0 0 1 ${x + w} ${r1(y + r)}V${r1(y + h - r)}A${r} ${r} 0 0 1 ${r1(x + w - r)} ${y + h}H${r1(x + r)}A${r} ${r} 0 0 1 ${x} ${r1(y + h - r)}V${r1(y + r)}A${r} ${r} 0 0 1 ${r1(x + r)} ${y}Z"`
+          : `<path d="M${x} ${y}H${x + w}V${y + h}H${x}Z"`;
+      return { box, el, isPage: w >= 380 && h >= 380 };
+    },
+    polygon: (a, n, tag) => {
+      const p = (a.points || "").match(/[-+]?(?:\d*\.\d+|\d+\.?)/g) || [];
+      if (p.length < 4 || p.length % 2) return 'its "points" are broken';
+      const box = [];
+      for (let i = 0; i < p.length; i += 2) box.push([+p[i], +p[i + 1]]);
+      const end = tag === "polygon" ? "Z" : "";
+      return { box, el: `<path d="M${box.map((q) => q.join(" ")).join("L")}${end}"` };
+    },
+    line: (a, n) => {
+      const p = ["x1", "y1", "x2", "y2"].map((k) => n(k) ?? 0);
+      a.fill = "none";
+      const box = [
+        [p[0], p[1]],
+        [p[2], p[3]],
+      ];
+      return { box, el: `<path d="M${p[0]} ${p[1]}L${p[2]} ${p[3]}"` };
+    },
+  };
+  SHAPES.circle = SHAPES.ellipse;
+  SHAPES.polyline = SHAPES.polygon;
+
+  // Between these tags there is nothing that we can see.
+  const UNSEEN =
+    /<(title|desc|defs|metadata|style|script|symbol|clipPath|mask|pattern)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+  const TAG = /<(\/?)([a-z]+)((?:\s+[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*\/?>/gi;
+  const PASSED_ON = ["fill", "stroke", "stroke-width", "opacity"]; // from a <g> to the shapes in it
+
+  // What came back from the model -> { ok, fix: [what to tell it], pic }
+  // Small mistakes get repaired, and a broken shape is left out. It only says no when there is nothing good to show.
   B.checkDrawing = (text) => {
-    const fix = [],
-      bad = (s) => {
-        if (!fix.includes(s)) fix.push(s);
-      },
-      no = () => ({ ok: false, fix: fix.slice(0, 6), pic: null });
+    const no = (...fix) => ({ ok: false, fix, pic: null });
     let s = String(text && typeof text === "object" ? text.b || text.svg || "" : text || "");
-    if (s.length > 20000) {
-      bad("too long. Use at most 60 shapes");
-      return no();
-    }
+    if (s.length > 60000) return no("too long. Use at most 60 shapes");
     const in1 = s.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i);
     if (in1) s = in1[1];
-    s = s.replace(/<!--[\s\S]*?-->/g, "");
+    s = s.replace(/<!--[\s\S]*?-->/g, "").replace(UNSEEN, "");
+
     const out = [],
-      stack = [{}],
+      broken = [],
+      groups = [{}],
       cols = new Set();
     let X0 = 1e9,
       Y0 = 1e9,
       X1 = -1e9,
-      Y1 = -1e9,
-      first = null;
-    for (const [, end, tag0, at] of s.matchAll(
-      /<(\/?)([a-z]+)((?:\s+[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*\/?>/gi,
-    )) {
-      const tag = tag0.toLowerCase(),
-        self = !end;
-      if (tag === "g") {
-        if (end) {
-          if (stack.length > 1) stack.pop();
-        } else stack.push({ ...stack[stack.length - 1] });
+      Y1 = -1e9;
+    for (const [, end, tag0, at] of s.matchAll(TAG)) {
+      const tag = tag0.toLowerCase();
+      if (end) {
+        if (tag === "g" && groups.length > 1) groups.pop();
+        continue;
       }
-      if (end) continue;
       const a = {};
       for (const m of at.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))
         a[m[1].toLowerCase()] = (m[2] ?? m[3]).trim();
-      if (a.transform) bad('no "transform". Write the final coordinates in the shapes');
-      if (a.style || a.class) bad('no "style" or "class". Use fill="#hex"');
-      const up = stack[stack.length - 1];
-      for (const k of ["fill", "stroke", "stroke-width", "opacity"])
-        if (a[k] === undefined && up[k] !== undefined) a[k] = up[k];
-      if (tag === "g") {
-        for (const k of ["fill", "stroke", "stroke-width", "opacity"])
-          if (a[k] !== undefined) up[k] = a[k];
-        continue;
-      }
-      let el = null,
-        box = null;
+      for (const [, k, v] of (a.style || "").matchAll(/([\w-]+)\s*:\s*([^;]+)/g))
+        a[k.toLowerCase()] = v.trim();
+      if (a.transform) return no('no "transform". Write the final coordinates in the shapes');
+      if (tag === "text" || tag === "tspan") return no("no words or letters in the drawing");
+
+      const up = groups[groups.length - 1];
+      for (const k of PASSED_ON) if (a[k] === undefined && up[k] !== undefined) a[k] = up[k];
+      if (tag === "g") groups.push(Object.fromEntries(PASSED_ON.map((k) => [k, a[k]])));
+      if (!Object.hasOwn(SHAPES, tag)) continue;
+
       const n = (k) => num(a[k]);
-      if (tag === "path") {
-        const w = a.d && walk(a.d);
-        if (!w) {
-          bad('one path is broken. Check its "d"');
-          continue;
-        }
-        box = w;
-        el = `<path d="${a.d.replace(/\s+/g, " ")}"`;
-      } else if (tag === "circle" || tag === "ellipse") {
-        const cx = n("cx") ?? 0,
-          cy = n("cy") ?? 0,
-          rx = n("rx") ?? n("r"),
-          ry = n("ry") ?? n("r") ?? rx;
-        if (!(rx > 0) || !(ry > 0)) {
-          bad(`one ${tag} has no size`);
-          continue;
-        }
-        box = [
-          [cx - rx, cy - ry],
-          [cx + rx, cy + ry],
-        ];
-        el = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"`;
-      } else if (tag === "rect") {
-        const x = n("x") ?? 0,
-          y = n("y") ?? 0,
-          w = n("width"),
-          h = n("height");
-        if (!(w > 0) || !(h > 0)) {
-          bad("one rect has no size");
-          continue;
-        }
-        const r = Math.min(n("rx") ?? n("ry") ?? 0, w / 2, h / 2);
-        box = [
-          [x, y],
-          [x + w, y + h],
-        ];
-        el =
-          r > 0
-            ? `<path d="M${r1(x + r)} ${y}H${r1(x + w - r)}A${r} ${r} 0 0 1 ${x + w} ${r1(y + r)}V${r1(y + h - r)}A${r} ${r} 0 0 1 ${r1(x + w - r)} ${y + h}H${r1(x + r)}A${r} ${r} 0 0 1 ${x} ${r1(y + h - r)}V${r1(y + r)}A${r} ${r} 0 0 1 ${r1(x + r)} ${y}Z"`
-            : `<path d="M${x} ${y}H${x + w}V${y + h}H${x}Z"`;
-      } else if (tag === "polygon" || tag === "polyline") {
-        const p = (a.points || "").match(/[-+]?(?:\d*\.\d+|\d+\.?)/g) || [];
-        if (p.length < 4 || p.length % 2) {
-          bad(`one ${tag} is broken`);
-          continue;
-        }
-        box = [];
-        for (let i = 0; i < p.length; i += 2) box.push([+p[i], +p[i + 1]]);
-        el = `<path d="M${box.map((q) => q.join(" ")).join("L")}${tag === "polygon" ? "Z" : ""}"`;
-      } else if (tag === "line") {
-        const p = ["x1", "y1", "x2", "y2"].map((k) => n(k) ?? 0);
-        box = [
-          [p[0], p[1]],
-          [p[2], p[3]],
-        ];
-        a.fill = "none";
-        el = `<path d="M${p[0]} ${p[1]}L${p[2]} ${p[3]}"`;
-      } else {
-        bad(
-          tag === "text"
-            ? "no words or letters in the drawing"
-            : `<${tag}> isn't allowed. Only path, circle, ellipse, rect, polygon and line`,
-        );
+      const shape = SHAPES[tag](a, n, tag);
+      if (typeof shape === "string") {
+        broken.push(`one ${tag} is broken: ${shape}`);
         continue;
       }
-      let f = a.fill === undefined ? "#222222" : a.fill,
-        st = a.stroke && a.stroke !== "none" ? a.stroke : null;
-      for (const c of [f, st])
-        if (c && c !== "none" && !HEX.test(c)) {
-          bad(`"${String(c).slice(0, 30)}" isn't a colour we can use. Only #hex, no gradients`);
-          f = "#777777";
-          st = null;
-        }
-      if (f === "none" && !st) continue;
-      if (f !== "none") cols.add(f.toLowerCase());
-      if (st) cols.add(st.toLowerCase());
-      const sw = st ? Math.max(0.1, n("stroke-width") ?? 1) : 0,
-        op = Math.max(0, Math.min(1, n("opacity") ?? n("fill-opacity") ?? 1));
-      let x0 = 1e9,
-        y0 = 1e9,
-        x1 = -1e9,
-        y1 = -1e9;
-      for (const [x, y] of box) {
-        x0 = Math.min(x0, x);
-        y0 = Math.min(y0, y);
-        x1 = Math.max(x1, x);
-        y1 = Math.max(y1, y);
+      // A first rectangle as big as the page is only a background.
+      if (shape.isPage && !out.length) continue;
+      const fill = colour(a.fill || "#222222"),
+        line = colour(a.stroke || "none");
+      if (!fill || !line) {
+        const wrong = String(fill ? a.stroke : a.fill).slice(0, 30);
+        broken.push(`"${wrong}" isn't a colour we can use. Only #hex, no gradients`);
+        continue;
       }
-      const e = sw / 2;
-      X0 = Math.min(X0, x0 - e);
-      Y0 = Math.min(Y0, y0 - e);
-      X1 = Math.max(X1, x1 + e);
-      Y1 = Math.max(Y1, y1 + e);
-      if (!first) first = { box: [x0, y0, x1, y1], full: tag === "rect" };
+      const f = fill[0],
+        st = line[0] === "none" ? null : line[0];
+      const seen = n("opacity") ?? n("fill-opacity") ?? 1;
+      const op = Math.max(0, Math.min(1, seen)) * (f === "none" ? line[1] : fill[1]);
+      if ((f === "none" && !st) || op < 0.01) continue;
+      if (f !== "none") cols.add(f);
+      if (st) cols.add(st);
+
+      const sw = st ? Math.max(0.1, n("stroke-width") ?? 1) : 0;
+      for (const [x, y] of shape.box) {
+        X0 = Math.min(X0, x - sw / 2);
+        Y0 = Math.min(Y0, y - sw / 2);
+        X1 = Math.max(X1, x + sw / 2);
+        Y1 = Math.max(Y1, y + sw / 2);
+      }
       out.push(
-        `${el} fill="${f}"${f !== "none" && a["fill-rule"] === "evenodd" ? ' fill-rule="evenodd"' : ""}${st ? ` stroke="${st}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"` : ""}${op < 1 ? ` opacity="${op}"` : ""}/>`,
+        `${shape.el} fill="${f}"${f !== "none" && a["fill-rule"] === "evenodd" ? ' fill-rule="evenodd"' : ""}${st ? ` stroke="${st}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"` : ""}${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}/>`,
       );
     }
-    if (!out.length) {
-      bad("there are no shapes in it. Send only SVG shapes");
-      return no();
-    }
-    if (out.length < 6) bad(`only ${out.length} shapes, too plain. Use 12 to 40`);
-    if (out.length > 90) bad(`${out.length} shapes is too many. Use 12 to 40`);
-    if (cols.size < 3) bad("use more colours: light, middle and dark for every material");
+
+    const why = [...new Set(broken)].slice(0, 4);
+    if (!out.length) return no(...why, "there are no shapes in it. Send only SVG shapes");
+    if (broken.length > out.length) return no(...why, `${broken.length} shapes are broken`);
+    if (out.length < 4) return no(...why, `only ${out.length} shapes, too plain. Use 12 to 40`);
+    if (cols.size < 2) return no("use more colours: light, middle and dark for every material");
     const w = X1 - X0,
-      h = Y1 - Y0;
-    if (
-      first.full &&
-      first.box[2] - first.box[0] > w * 0.97 &&
-      first.box[3] - first.box[1] > h * 0.97 &&
-      out.length > 3
-    )
-      bad("no background. Draw only the thing itself");
-    if (fix.length) return no();
-    const side = Math.max(w, h) * 1.06;
-    return {
-      ok: true,
-      fix: [],
-      pic: {
-        b: out.join(""),
-        box: [r1(X0 + w / 2 - side / 2), r1(Y0 + h / 2 - side / 2), r1(side)],
-        low: r1(Y1),
-      },
-    };
+      h = Y1 - Y0,
+      side = Math.max(w, h) * 1.06;
+    const box = [r1(X0 + w / 2 - side / 2), r1(Y0 + h / 2 - side / 2), r1(side)];
+    return { ok: true, fix: [], pic: { b: out.join(""), box, low: r1(Y1) } };
   };
   // somebody holds it, or it goes from one person to the other in "two together". Then it has to fit in a hand
   const all = (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]),

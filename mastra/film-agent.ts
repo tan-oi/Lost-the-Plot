@@ -18,6 +18,7 @@ const mostTries = 3;
 const mostLooks = 3;
 // Thinking counts as output, and this model thinks a lot. So it needs much more room than the film itself.
 const thinking = { sarvam: { reasoningEffort: "high" } };
+const longestWork = 240_000; // milliseconds. Vercel stops us after 300 seconds.
 const longestAnswer = 60_000; // tokens. Our longest sample film is roughly 2000.
 
 // 1. The agent: its model, its rules and its tools. It decides itself when to look something up.
@@ -60,7 +61,7 @@ export async function makeFilm(story: Story, kit: KitName, before = nothingBefor
   requestContext.set("onTry", (film) => tries.push(film));
 
   const text = await askAgent(requestContext, tries).catch((error) => {
-    // A later try can break. An earlier film is still good.
+    // A later try can break, or the time ran out. An earlier film is still good.
     if (tries.length === 0) throw error;
     console.warn("Film agent, stopped early:", error);
     return "";
@@ -86,6 +87,7 @@ async function askAgent(requestContext: FilmContext, tries: Try[]) {
     toolChoice: "required",
     modelSettings: { maxOutputTokens: longestAnswer },
     providerOptions: thinking,
+    abortSignal: AbortSignal.timeout(longestWork),
     prepareStep: ({ stepNumber }) =>
       stepNumber >= mostLooks ? { activeTools: ["checkFilm"] } : undefined,
     // The last film has no mistakes, or it had enough tries.

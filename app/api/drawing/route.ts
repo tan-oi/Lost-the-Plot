@@ -22,13 +22,16 @@ export async function POST(request: Request) {
   try {
     const shapes = await drawThing(thing.data.name, thing.data.line);
     if (shapes) return Response.json({ shapes });
+    console.warn(`Drawing "${thing.data.name}": no try was good enough.`);
     return Response.json({ problem: "No try was good enough." }, { status: 502 });
   } catch (error) {
+    console.error(`Drawing "${thing.data.name}":`, error);
     if (isBusy(error)) return Response.json({ problem: "Sarvam is busy." }, { status: 429 });
-    console.error("Drawing:", error);
     return Response.json({ problem: "The drawing did not work." }, { status: 502 });
   }
 }
 
 const isBusy = (error: unknown) =>
-  error instanceof Error && "statusCode" in error && error.statusCode === 429;
+  error instanceof Error &&
+  "statusCode" in error &&
+  (error.statusCode === 429 || error.statusCode === 503);

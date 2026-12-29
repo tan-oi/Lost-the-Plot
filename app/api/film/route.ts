@@ -8,6 +8,8 @@ import { isEnglish, translate } from "@/voice/translate";
 // Out: { "film": the JSON for the engine, "toDraw": the things that still need a drawing },
 //      or { "problem": "what went wrong" }
 
+export const maxDuration = 300;
+
 const longestText = 4000;
 
 export async function POST(request: Request) {
