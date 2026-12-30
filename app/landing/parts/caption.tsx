@@ -3,7 +3,7 @@ export function Caption({ text }: { text: string }) {
   return (
     <p
       aria-live="polite"
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-2 px-[max(20px,5vw)] pb-[clamp(40px,8vh,84px)] text-center text-[clamp(27px,4.3vw,66px)] leading-[1.04] font-medium tracking-[-0.045em] text-balance text-white"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-2 px-[max(20px,5vw)] pb-[calc(100lvh-100svh+clamp(40px,8vh,84px))] text-center text-[clamp(27px,4.3vw,66px)] leading-[1.04] font-medium tracking-[-0.045em] text-balance text-white"
     >
       {text.split(" ").map((word, i) => (
         <span key={`${i} ${text}`}>
