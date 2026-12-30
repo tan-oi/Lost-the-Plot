@@ -3,7 +3,7 @@ import type { Shapes } from "@/engine";
 /** The drawings for today's film, each with its name. A new one joins when it is ready. */
 export function Drawings({ shapes }: { shapes: Shapes }) {
   return (
-    <ul className="absolute inset-x-0 top-0 mx-auto flex max-w-150 justify-center gap-3">
+    <ul className="absolute inset-x-0 top-1 mx-auto flex max-w-150 justify-center gap-3">
       {Object.entries(shapes).map(([name, drawing]) => (
         <li
           key={name}
@@ -14,7 +14,7 @@ export function Drawings({ shapes }: { shapes: Shapes }) {
           <img
             src={toPicture(drawing)}
             alt=""
-            className="mx-auto mb-1 aspect-square w-full max-w-16"
+            className="mx-auto mb-1 aspect-square w-full max-w-[min(64px,19cqh)]"
           />
           <span className="line-clamp-2">{name}</span>
         </li>
