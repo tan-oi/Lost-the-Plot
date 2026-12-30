@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
 import { playThrough } from "../film/auto-scroll";
 import { turnMusic, wantMusic } from "../film/music";
 import { lines, startReel } from "../film/reel";
@@ -42,7 +42,10 @@ export function Opening() {
 
   return (
     <section ref={section} className="relative h-[840vh]">
-      <div ref={stage} className="sticky top-0 h-svh min-h-120 overflow-hidden">
+      <div
+        ref={stage}
+        className="sticky top-0 h-lvh min-h-90 overflow-hidden [--low:clamp(34px,6vh,60px)] [--tall:max(100svh,360px)]"
+      >
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
         <Bar isDark={isDark} onPlay={() => playThrough(section.current!)} leadRef={lead} />
         <Headline titleRef={title} />
@@ -102,7 +105,7 @@ function Bar({ isDark, onPlay, leadRef }: BarProps) {
 
       <div
         ref={leadRef}
-        className={`${page} absolute inset-x-0 bottom-[clamp(34px,6vh,60px)] z-2 flex flex-wrap items-center justify-between gap-x-10 gap-y-4.5 md:flex-nowrap max-sm:flex-col max-sm:items-start`}
+        className={`${page} absolute inset-x-0 top-(--tall) z-2 flex -translate-y-[calc(100%+var(--low))] flex-wrap items-center justify-between gap-x-10 gap-y-4.5 md:flex-nowrap max-sm:flex-col max-sm:items-start`}
       >
         <p className="max-w-[31em] text-[clamp(17px,1.6vw,22px)] leading-[1.4]">
           Say what you remember from today’s pages. Lost the Plot turns it into the next scene of
@@ -138,14 +141,22 @@ function Headline({ titleRef }: { titleRef: RefObject<HTMLHeadingElement | null>
     <h1
       ref={titleRef}
       aria-label={`${headline.join(" ")}.`}
-      className="absolute inset-x-0 bottom-[clamp(176px,25vh,250px)] z-2 text-center text-[min(12vw,27vh,206px)] leading-[0.88] font-medium tracking-[-0.065em] whitespace-nowrap max-sm:bottom-[clamp(230px,36vh,310px)] max-sm:text-[min(11.5vw,20vh)]"
+      className={`${page} pointer-events-none absolute inset-x-0 top-[calc((64px+var(--tall)-var(--low)-var(--lead))/2)] z-1 -translate-y-1/2 text-[min(11.4vw,calc(var(--tall)*0.25),200px)] leading-[0.88] font-medium tracking-[-0.065em] whitespace-nowrap [--lead:95px] sm:portrait:text-[min(19vw,calc(var(--tall)*0.14))] max-sm:text-[min(19vw,calc((var(--tall)-var(--low)-var(--lead)-104px)/4.4))] max-sm:[--lead:167px]`}
     >
       {headline.map((line, i) => (
         <span key={line} aria-hidden className="block">
-          {[...line].map((letter, j) =>
-            letter === " " ? " " : <Letter key={j} letter={letter} />,
-          )}
-          {i === 1 && <span data-dot className="inline-block w-[0.32em]" />}
+          {line.split(" ").map((word, j, words) => (
+            <Fragment key={word}>
+              <span className="-ml-[0.05em] inline-block max-sm:block portrait:block">
+                {[...word].map((letter, k) => (
+                  <Letter key={k} letter={letter} />
+                ))}
+                {i === 1 && j === words.length - 1 && (
+                  <span data-dot className="inline-block w-[0.32em]" />
+                )}
+              </span>{" "}
+            </Fragment>
+          ))}
         </span>
       ))}
     </h1>

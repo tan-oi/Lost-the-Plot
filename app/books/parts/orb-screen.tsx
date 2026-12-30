@@ -18,7 +18,7 @@ type Props = {
 };
 
 const orbSize =
-  "absolute left-1/2 size-[calc(var(--radius)*2)] -translate-1/2 rounded-full top-[calc(var(--said)+(100cqh-var(--said))/2)] [--radius:min(27vw,calc((100cqh-var(--said))*0.42),210px)] [--said:min(27cqh,100px)]";
+  "absolute left-1/2 size-[calc(var(--radius)*2)] -translate-1/2 rounded-full top-[calc(var(--said)+(100cqh-var(--said))/2)] [--radius:min(27vw,calc((100cqh-var(--said))*0.44),210px)] [--said:min(44cqh,148px)]";
 
 /** The page with the orb: for recording, and for waiting. The ink canvas draws the orb itself. */
 export function OrbScreen({ name, title, subtitle, words, note, orb, children }: Props) {
